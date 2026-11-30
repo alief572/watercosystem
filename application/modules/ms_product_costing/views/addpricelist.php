@@ -168,7 +168,7 @@
 											<th width='5%' >Harga Akhir</th>
 											<th width='5%'></th>	
 											<th width='5%'><input type='text' class='form-control total_price' id='total_price'  name='total_price' readonly ></th>
-											<th width='5%'><input type='text' class='form-control total_price_rp' id='total_price_rp' value="<?=$hd->harga_rupiah?>" name='total_price_rp' readonly ></th>
+											<th width='5%'><input type='text' class='form-control total_price_rp' id='total_price_rp' name='total_price_rp' readonly ></th>
 										    <th width='3%'></th>
 											
 										</tr>    									   										
@@ -342,6 +342,10 @@ function get_customer(){
 		HapusItem(1);
 		var jumlah	=$('#list_spk').find('tr').length;
         var id = $('#id_material').val();
+		if (!id) {
+			swal({ title: "Warning!", text: "Formula belum dipilih!", type: "warning", timer: 3000 });
+			return;
+		}
 		$.ajax({
             type:"GET",
             url:siteurl+'ms_product_costing/GetPersenPricelist/'+id,

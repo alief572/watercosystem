@@ -95,7 +95,6 @@ class Ms_product_costing extends Admin_Controller
 	{
 		$loop = $_GET['jumlah'] + 1;
 
-		$customers = $this->Ms_product_costing_model->get_data('master_customers', 'deleted', $deleted);
 
 
 		$komponen = $this->db->query("SELECT a.* FROM ms_product_costing_komponen as a ")->result();
@@ -288,15 +287,15 @@ class Ms_product_costing extends Admin_Controller
 
 		$numb1 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_bm])) {
+			if (!empty($used['komponen_bm'])) {
 				$numb1++;
 				$dt1[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_bm],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_bm]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_bm]),
-					'keterangan'	    			=> $used[keterangan_bm],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_bm'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_bm']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_bm']),
+					'keterangan'	    			=> $used['keterangan_bm'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -304,15 +303,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb2 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_lc])) {
+			if (!empty($used['komponen_lc'])) {
 				$numb2++;
 				$dt2[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_lc],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_lc]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_lc]),
-					'keterangan'	    			=> $used[keterangan_lc],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_lc'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_lc']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_lc']),
+					'keterangan'	    			=> $used['keterangan_lc'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -320,15 +319,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb3 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_oc])) {
+			if (!empty($used['komponen_oc'])) {
 				$numb1++;
 				$dt3[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_oc],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_oc]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_oc]),
-					'keterangan'	    			=> $used[keterangan_oc],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_oc'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_oc']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_oc']),
+					'keterangan'	    			=> $used['keterangan_oc'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -336,15 +335,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb4 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_margin])) {
+			if (!empty($used['komponen_margin'])) {
 				$numb4++;
 				$dt4[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_margin],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_margin]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_margin]),
-					'keterangan'	    			=> $used[keterangan_margin],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_margin'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_margin']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_margin']),
+					'keterangan'	    			=> $used['keterangan_margin'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -352,15 +351,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb5 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_dd])) {
+			if (!empty($used['komponen_dd'])) {
 				$numb5++;
 				$dt5[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_dd],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_dd]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_dd]),
-					'keterangan'	    			=> $used[keterangan_dd],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_dd'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_dd']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_dd']),
+					'keterangan'	    			=> $used['keterangan_dd'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -368,15 +367,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb6 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_da])) {
+			if (!empty($used['komponen_da'])) {
 				$numb6++;
 				$dt6[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_da],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_da]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_da]),
-					'keterangan'	    			=> $used[keterangan_da],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_da'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_da']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_da']),
+					'keterangan'	    			=> $used['keterangan_da'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -384,15 +383,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb7 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_de])) {
+			if (!empty($used['komponen_de'])) {
 				$numb7++;
 				$dt7[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_de],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_de]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_de]),
-					'keterangan'	    			=> $used[keterangan_de],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_de'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_de']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_de']),
+					'keterangan'	    			=> $used['keterangan_de'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -400,15 +399,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb8 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_aj])) {
+			if (!empty($used['komponen_aj'])) {
 				$numb8++;
 				$dt8[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_aj],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_aj]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_aj]),
-					'keterangan'	    			=> $used[keterangan_aj],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_aj'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_aj']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_aj']),
+					'keterangan'	    			=> $used['keterangan_aj'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -651,25 +650,25 @@ class Ms_product_costing extends Admin_Controller
 		$this->template->render('addpricelist');
 	}
 
-	function GetPersenPricelist($id)
+	function GetPersenPricelist($id = '')
 	{
 		$loop = $_GET['jumlah'] + 1;
 
-		$customers = $this->Ms_product_costing_model->get_data('master_customers', 'deleted', $deleted);
 
 
 		$komponen = $this->db->query("SELECT a.* FROM ms_product_costing_komponen as a ")->result();
 		$top      = $this->db->query("SELECT a.* FROM ms_top as a ")->result();
 
 		$idcategory = $id;
-		$bm		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=1 ")->row();
-		$lc		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=2 ")->row();
-		$oc		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=3 ")->row();
-		$margin	  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=4 ")->row();
-		$dd		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=5 ")->row();
-		$da		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=6 ")->row();
-		$de		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=7 ")->row();
-		$aj		  = $this->db->query("SELECT a.* FROM ms_product_costing_detail as a WHERE a.id_category2='$idcategory' AND nama_komponen=8 ")->row();
+		$blank = (object) array('persentase' => '', 'keterangan' => '');
+		$bm		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 1))->row() ?: $blank;
+		$lc		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 2))->row() ?: $blank;
+		$oc		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 3))->row() ?: $blank;
+		$margin	  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 4))->row() ?: $blank;
+		$dd		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 5))->row() ?: $blank;
+		$da		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 6))->row() ?: $blank;
+		$de		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 7))->row() ?: $blank;
+		$aj		  = $this->db->get_where('ms_product_costing_detail', array('id_category2' => $idcategory, 'nama_komponen' => 8))->row() ?: $blank;
 
 
 		echo "
@@ -879,16 +878,16 @@ class Ms_product_costing extends Admin_Controller
 
 		$numb1 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_bm])) {
+			if (!empty($used['komponen_bm'])) {
 				$numb1++;
 				$dt1[] =  array(
 					'id_product_pricelist'		=> $code,
-					'id_formula'		            => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_bm],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_bm]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_bm]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_bm_rp]),
-					'keterangan'	    			=> $used[keterangan_bm],
+					'id_formula'		            => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_bm'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_bm']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_bm']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_bm_rp']),
+					'keterangan'	    			=> $used['keterangan_bm'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -896,16 +895,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb2 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_lc])) {
+			if (!empty($used['komponen_lc'])) {
 				$numb2++;
 				$dt2[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'		           => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_lc],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_lc]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_lc]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_lc_rp]),
-					'keterangan'	    			=> $used[keterangan_lc],
+					'id_formula'		           => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_lc'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_lc']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_lc']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_lc_rp']),
+					'keterangan'	    			=> $used['keterangan_lc'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -913,16 +912,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb3 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_oc])) {
+			if (!empty($used['komponen_oc'])) {
 				$numb1++;
 				$dt3[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'			        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_oc],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_oc]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_oc]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_oc_rp]),
-					'keterangan'	    			=> $used[keterangan_oc],
+					'id_formula'			        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_oc'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_oc']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_oc']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_oc_rp']),
+					'keterangan'	    			=> $used['keterangan_oc'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -930,16 +929,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb4 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_margin])) {
+			if (!empty($used['komponen_margin'])) {
 				$numb4++;
 				$dt4[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'			        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_margin],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_margin]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_margin]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_margin_rp]),
-					'keterangan'	    			=> $used[keterangan_margin],
+					'id_formula'			        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_margin'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_margin']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_margin']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_margin_rp']),
+					'keterangan'	    			=> $used['keterangan_margin'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -947,16 +946,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb5 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_dd])) {
+			if (!empty($used['komponen_dd'])) {
 				$numb5++;
 				$dt5[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'			        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_dd],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_dd]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_dd]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_dd_rp]),
-					'keterangan'	    			=> $used[keterangan_dd],
+					'id_formula'			        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_dd'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_dd']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_dd']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_dd_rp']),
+					'keterangan'	    			=> $used['keterangan_dd'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -964,16 +963,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb6 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_da])) {
+			if (!empty($used['komponen_da'])) {
 				$numb6++;
 				$dt6[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'			        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_da],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_da]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_da]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_da_rp]),
-					'keterangan'	    			=> $used[keterangan_da],
+					'id_formula'			        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_da'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_da']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_da']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_da_rp']),
+					'keterangan'	    			=> $used['keterangan_da'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -981,16 +980,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb7 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_de])) {
+			if (!empty($used['komponen_de'])) {
 				$numb7++;
 				$dt7[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_de],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_de]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_de]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_de_rp]),
-					'keterangan'	    			=> $used[keterangan_de],
+					'id_formula'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_de'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_de']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_de']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_de_rp']),
+					'keterangan'	    			=> $used['keterangan_de'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -998,16 +997,16 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb8 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_aj])) {
+			if (!empty($used['komponen_aj'])) {
 				$numb8++;
 				$dt8[] =  array(
 					'id_product_pricelist'		    => $code,
-					'id_formula'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_aj],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_aj]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_aj]),
-					'nilai_rupiah'	    		=> str_replace(',', '', $used[nilai_aj_rp]),
-					'keterangan'	    			=> $used[keterangan_aj],
+					'id_formula'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_aj'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_aj']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_aj']),
+					'nilai_rupiah'	    		=> str_replace(',', '', $used['nilai_aj_rp']),
+					'keterangan'	    			=> $used['keterangan_aj'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id()
 				);
@@ -1269,15 +1268,15 @@ class Ms_product_costing extends Admin_Controller
 
 		$numb1 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_bm])) {
+			if (!empty($used['komponen_bm'])) {
 				$numb1++;
 				$dt1[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_bm],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_bm]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_bm]),
-					'keterangan'	    			=> $used[keterangan_bm],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_bm'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_bm']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_bm']),
+					'keterangan'	    			=> $used['keterangan_bm'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1286,15 +1285,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb2 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_lc])) {
+			if (!empty($used['komponen_lc'])) {
 				$numb2++;
 				$dt2[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_lc],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_lc]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_lc]),
-					'keterangan'	    			=> $used[keterangan_lc],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_lc'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_lc']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_lc']),
+					'keterangan'	    			=> $used['keterangan_lc'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1303,15 +1302,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb3 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_oc])) {
+			if (!empty($used['komponen_oc'])) {
 				$numb1++;
 				$dt3[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_oc],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_oc]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_oc]),
-					'keterangan'	    			=> $used[keterangan_oc],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_oc'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_oc']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_oc']),
+					'keterangan'	    			=> $used['keterangan_oc'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1320,15 +1319,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb4 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_margin])) {
+			if (!empty($used['komponen_margin'])) {
 				$numb4++;
 				$dt4[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_margin],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_margin]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_margin]),
-					'keterangan'	    			=> $used[keterangan_margin],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_margin'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_margin']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_margin']),
+					'keterangan'	    			=> $used['keterangan_margin'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1337,15 +1336,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb5 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_dd])) {
+			if (!empty($used['komponen_dd'])) {
 				$numb5++;
 				$dt5[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_dd],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_dd]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_dd]),
-					'keterangan'	    			=> $used[keterangan_dd],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_dd'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_dd']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_dd']),
+					'keterangan'	    			=> $used['keterangan_dd'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1354,15 +1353,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb6 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_da])) {
+			if (!empty($used['komponen_da'])) {
 				$numb6++;
 				$dt6[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_da],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_da]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_da]),
-					'keterangan'	    			=> $used[keterangan_da],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_da'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_da']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_da']),
+					'keterangan'	    			=> $used['keterangan_da'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1371,15 +1370,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb7 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_de])) {
+			if (!empty($used['komponen_de'])) {
 				$numb7++;
 				$dt7[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_de],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_de]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_de]),
-					'keterangan'	    			=> $used[keterangan_de],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_de'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_de']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_de']),
+					'keterangan'	    			=> $used['keterangan_de'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
@@ -1388,15 +1387,15 @@ class Ms_product_costing extends Admin_Controller
 		}
 		$numb8 = 0;
 		foreach ($_POST['dt'] as $used) {
-			if (!empty($used[komponen_aj])) {
+			if (!empty($used['komponen_aj'])) {
 				$numb8++;
 				$dt8[] =  array(
 					'id_product_costing'		    => $code,
-					'id_category2'		        => $post[id_material],
-					'nama_komponen'	    		=> $used[komponen_aj],
-					'persentase'	    			=> str_replace(',', '', $used[persentase_aj]),
-					'nilai_costing'	    		=> str_replace(',', '', $used[nilai_aj]),
-					'keterangan'	    			=> $used[keterangan_aj],
+					'id_category2'		        => $post['id_material'],
+					'nama_komponen'	    		=> $used['komponen_aj'],
+					'persentase'	    			=> str_replace(',', '', $used['persentase_aj']),
+					'nilai_costing'	    		=> str_replace(',', '', $used['nilai_aj']),
+					'keterangan'	    			=> $used['keterangan_aj'],
 					'created_on'					=> date('Y-m-d H:i:s'),
 					'created_by'					=> $this->auth->user_id(),
 					'revisi'					    => $norev
