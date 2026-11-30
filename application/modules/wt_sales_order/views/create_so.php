@@ -325,8 +325,9 @@
 			var image	= $('#image').val();
 			var idtype	= $('#inventory_1').val();
 
+			hitungSemuaBaris();
 			$(".select").removeAttr("disabled");
-			
+
 			var data, xhr;
 			swal({
 				  title: "Are you sure?",
@@ -421,6 +422,7 @@
 			var qtyso	= $('.qty_so').val();
 			var reff	= $('#reff').val();
 
+			hitungSemuaBaris();
 			$(".select").removeAttr("disabled");
 			
 			var data, xhr;
@@ -621,6 +623,14 @@ function DelItem(id){
 
 			HitungTotal(id);
 
+		}
+
+		// Hitung ulang semua baris sebelum submit (onblur bisa terlewat, mis. Enter di field Qty SO).
+		function hitungSemuaBaris(){
+			$('.qty_so').each(function(){
+				var id = this.id.replace('used_qty_so_', '');
+				HitungTotal(id);
+			});
 		}
 
 		function HitungTotal(id){

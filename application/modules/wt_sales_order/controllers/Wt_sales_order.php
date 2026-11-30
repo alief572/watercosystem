@@ -342,6 +342,7 @@ class Wt_sales_order extends Admin_Controller
 	{
 		$this->auth->restrict($this->addPermission);
 		$this->load->library('Stock_booking');
+		$this->load->library('So_totals');
 		$this->stock_booking->document(function () {
 		$this->auth->restrict($this->addPermission);
 		$post = $this->input->post();
@@ -415,6 +416,8 @@ class Wt_sales_order extends Admin_Controller
 
 		$numb1 = 0;
 		$totalcostbook = 0;
+		$nilaiSo = 0.0;
+		$adaHarga = false;
 		foreach ($_POST['dt'] as $used) {
 			if (!empty($used['no_surat'])) {
 				$numb1++;
@@ -425,6 +428,13 @@ class Wt_sales_order extends Admin_Controller
 
 
 				$totalcostbook += $costbook;
+
+				// Total dihitung server, tidak bergantung pada nilai kiriman form (JS HitungTotal bisa terlewat).
+				$line = $this->so_totals->baris($used);
+				$nilaiSo += $line['total_harga'];
+				if ($line['qty_so'] > 0 && $line['harga_satuan'] > 0) {
+					$adaHarga = true;
+				}
 
 				//    print_r($used);
 				//    exit;
@@ -441,11 +451,11 @@ class Wt_sales_order extends Admin_Controller
 					'potensial_loss'		=> $used['potensial_loss'],
 					'diskon'		        => $used['diskon'],
 					'freight_cost'		=> str_replace(',', '', $used['freight_cost']),
-					'total_harga'	    =>  str_replace(',', '', $used['total_harga']),
+					'total_harga'	    => $line['total_harga'],
 					'tgl_delivery'	    => $used['tgl_delivery'],
 					'created_on'			=> date('Y-m-d H:i:s'),
 					'created_by'			=> $this->auth->user_id(),
-					'nilai_diskon'		=> str_replace(',', '', $used['nilai_diskon']),
+					'nilai_diskon'		=> $line['nilai_diskon'],
 					'costbook_so'	    => $costbook
 				);
 
@@ -462,6 +472,20 @@ class Wt_sales_order extends Admin_Controller
 		}
 		//    print_r($dt);
 		//    exit();
+
+		// Harga ada tetapi total 0 berarti ada yang salah; jangan simpan SO bernilai 0.
+		$nilaiSo = round($nilaiSo, 2);
+		if ($adaHarga && $nilaiSo <= 0) {
+			$this->db->trans_rollback();
+			echo json_encode([
+				'pesan'	=> 'Total SO terhitung 0 padahal harga terisi. Periksa Qty SO, diskon, dan freight lalu coba lagi.',
+				'code'	=> $code,
+				'status'	=> 0
+			]);
+			return;
+		}
+		$nilaiPpn   = round($nilaiSo * (float) str_replace(',', '', $post['ppn']) / 100, 2);
+		$grandTotal = round($nilaiSo + $nilaiPpn, 2);
 
 		// $this->db->delete('tr_sales_order_detail',array('id_so'=>$id));
 		$this->db->insert_batch('tr_sales_order_detail', $dt);
@@ -480,12 +504,12 @@ class Wt_sales_order extends Admin_Controller
 			'id_sales'				=> $post['id_sales'],
 			'nama_sales'			=> $post['nama_sales'],
 			'status'			    => 1,
-			'nilai_so'				=> str_replace(',', '', $post['totalproduk']),
+			'nilai_so'				=> $nilaiSo,
 			'created_on'			=> date('Y-m-d H:i:s'),
 			'created_by'			=> $this->auth->user_id(),
 			'ppn'					=> str_replace(',', '', $post['ppn']),
-			'nilai_ppn'				=> str_replace(',', '', $post['totalppn']),
-			'grand_total'			=> str_replace(',', '', $post['grandtotal']),
+			'nilai_ppn'				=> $nilaiPpn,
+			'grand_total'			=> $grandTotal,
 			'upload_po'				=> $lokasi,
 			'upload_so'				=> $lokasi2,
 			'reff'				    => $post['reff'],
