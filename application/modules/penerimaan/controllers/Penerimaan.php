@@ -836,35 +836,44 @@ class Penerimaan extends Admin_Controller
 		$data_session 	    = $this->session->userdata;
 
 
-		if (!empty($this->input->post('bank'))) {
-			$bank = explode('|', $this->input->post('bank'));
-			$kd_bank = $bank[0];
-			$nmbank = $bank[1];
+		// Value dropdown bank di create_unlocated adalah kode COA saja
+		$kd_bank    = (string) $this->input->post('bank');
+		$Tgl_Inv    = (string) $this->input->post('tanggal');
+		$keterangan = (array) $this->input->post('keterangan');
+		$nominal    = (array) $this->input->post('totalpenerimaan');
+
+		// Validasi semua baris sebelum ada yang ditulis ke database
+		$pesan = '';
+		if ($kd_bank === '' || $Tgl_Inv === '') {
+			$pesan = 'Bank dan tanggal wajib diisi.';
+		} elseif (empty($keterangan)) {
+			$pesan = 'Detail masih kosong, klik Add Rows dulu.';
+		}
+		foreach (array_keys($keterangan) as $i) {
+			$nominal[$i] = str_replace(',', '', trim($nominal[$i] ?? ''));
+			if (!preg_match('/^\d+(\.\d{1,2})?$/', $nominal[$i]) || $nominal[$i] <= 0) {
+				$pesan = 'Total Penerimaan harus angka lebih dari 0, tanpa titik pemisah ribuan.';
+			}
+		}
+		if ($pesan !== '') {
+			echo json_encode(array('status' => 2, 'pesan' => $pesan));
+			return;
 		}
 
+		$this->db->trans_begin();
 
-		for ($i = 0; $i < count($this->input->post('keterangan')); $i++) {
+		foreach ($keterangan as $i => $keterangan_byr) {
+			$jumlah_total = $nominal[$i];
 			$datadetail = array(
-				'tgl'               =>  $this->input->post('tanggal'),
-				'keterangan'        => $this->input->post('keterangan')[$i],
-				'bank'              => $this->input->post('bank'),
-				'totalpenerimaan'   => $this->input->post('totalpenerimaan')[$i],
-				'saldo'             => $this->input->post('totalpenerimaan')[$i],
+				'tgl'               => $Tgl_Inv,
+				'keterangan'        => $keterangan_byr,
+				'bank'              => $kd_bank,
+				'totalpenerimaan'   => $jumlah_total,
+				'saldo'             => $jumlah_total,
 				'created_on'    => date('Y-m-d H:i:s'),
 				'created_by'    => $session['id_user']
 			);
 			$this->db->insert('tr_unlocated_bank', $datadetail);
-
-
-
-			$No_Inv  = $kd_bayar;
-			$Tgl_Inv = $this->input->post('tanggal');
-			$Bln 			= substr($Tgl_Inv, 6, 2);
-			$Thn 			= substr($Tgl_Inv, 0, 4);
-			$bulan_bayar = date("n", strtotime($Tgl_Inv));
-			$tahun_bayar = date("Y", strtotime($Tgl_Inv));
-			$keterangan_byr  = $this->input->post('keterangan')[$i];
-			$jumlah_total    = $this->input->post('totalpenerimaan')[$i];
 
 			$jenis_reff      = 'Deposit';
 			$no_reff         = 'Deposit';
@@ -875,7 +884,7 @@ class Penerimaan extends Admin_Controller
 
 			$dataJARH = array(
 				'nomor' 	    	=> $Nomor_BUM,
-				'kd_pembayaran'    	=> $kd_pembayaran,
+				'kd_pembayaran'    	=> null, // deposit belum punya kode pembayaran
 				'tgl'	         	=> $Tgl_Inv,
 				'jml'	            => $jumlah_total,
 				'kdcab'				=> '101',
@@ -896,6 +905,8 @@ class Penerimaan extends Admin_Controller
 
 
 
+			// reset per baris, kalau tidak jurnal baris sebelumnya ikut ter-insert lagi
+			$det_Jurnal = array();
 			$det_Jurnal[]			  = array(
 				'nomor'         => $Nomor_BUM,
 				'tanggal'       => $Tgl_Inv,
