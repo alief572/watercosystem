@@ -318,7 +318,7 @@ class Request_payment extends Admin_Controller
                 [$s,$matched] = $this->matchedSource($p,$claimed); $this->sameVersion($batch['sources'][$id] ?? '',$s['version']); $edit = $edits[$id] ?? [];
                 $h['_source_actor'] = ($s['parent']['created_by'] ?? $s['header']['created_by'] ?? '') ?: $h['ids'];
                 $admin = $m->money($edit['bank_admin'] ?? $h['bank_admin'] ?? 0);
-                $note = $m->text($edit['keterangan'] ?? $h['keterangan'] ?? '','Keterangan',150,false);
+                $note = $m->journalNote($m->text($edit['keterangan'] ?? $h['keterangan'] ?? '','Keterangan',150,false),$h['no_doc'],$h['keperluan'] ?? '');
                 $number = 'BUK030'.$id;
                 if ($m->query('SELECT id FROM jurnal WHERE nomor=? LIMIT 1',[$number])->row()) throw new DomainException('Jurnal batch '.$id.' sudah ada. Perlu rekonsiliasi sebelum mengulang pembayaran.');
                 $lines = []; $net = 0;
@@ -388,14 +388,24 @@ class Request_payment extends Admin_Controller
             $groups = []; foreach ($m->journalGroups($original) as $g) $groups[$g['id']] = $g;
             $items = $this->rows($post['items'] ?? null);
             if (count($items) !== count($groups)) throw new DomainException('Susunan jurnal berubah.');
-            $debet = 0; $kredit = 0; $lines = []; $seen = [];
+            $debet = 0; $kredit = 0; $lines = []; $seen = []; $fallback = null;
             foreach ($items as $item) {
                 $id = $m->id($item['id'] ?? '');
                 if (!isset($groups[$id]) || isset($seen[$id])) throw new DomainException('Baris jurnal asing atau duplikat.'); $seen[$id] = true;
                 $d = $m->money($item['debet'] ?? ''); $k = $m->money($item['kredit'] ?? '');
                 $debet += $d; $kredit += $k;
+                // GL tidak boleh menerima keterangan kosong: pakai keterangan sumber, lalu "<no_doc> <keperluan>" dari payment.
+                $note = $m->text($item['keterangan'] ?? '','Keterangan',150,false);
+                if ($note === '') $note = trim((string)$groups[$id]['keterangan']);
+                if ($note === '') {
+                    if ($fallback === null) {
+                        $p = $m->query('SELECT no_doc,keperluan FROM payment_approve WHERE id=? LIMIT 1',[substr($h['nomor'],6)])->row_array();
+                        $fallback = $m->journalNote('',$p['no_doc'] ?? $h['no_request'] ?? '',$p['keperluan'] ?? '');
+                    }
+                    $note = $fallback;
+                }
                 $lines[] = ['tipe'=>'BUK','tanggal'=>$date,'no_reff'=>$h['nomor'],'no_perkiraan'=>$this->coa($item['coa'] ?? ''),
-                    'keterangan'=>$m->text($item['keterangan'] ?? '','Keterangan',150,false),'debet'=>$m->amount($d),'kredit'=>$m->amount($k)];
+                    'keterangan'=>$note,'debet'=>$m->amount($d),'kredit'=>$m->amount($k)];
             }
             if ($debet !== $kredit || $debet === 0 || $debet > 9007199254740991) throw new DomainException('Total debit dan kredit harus seimbang dan bukan nol.');
             $counter = $m->query('SELECT * FROM '.DBACC.'.pastibisa_tb_cabang WHERE nocab=? FOR UPDATE',['101'])->result_array();

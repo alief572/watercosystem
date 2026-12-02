@@ -50,7 +50,7 @@
             var drafts = new Map(), table;
             function draft(row) {
                 if (!drafts.has(row.key)) drafts.set(row.key, {tipe: row.tipe, ids: row.ids, version: row.version, tanggal: '', selected: false,
-                    amount: cents(row.jumlah), keterangan: row.keterangan || '', bank_admin: row.bank_admin == null ? '0' : String(row.bank_admin), originalAdmin: cents(row.bank_admin), file: null, changed: false});
+                    amount: cents(row.jumlah), keterangan: row.keterangan || [row.no_doc, row.keperluan].filter(Boolean).join(' ').slice(0, 150), bank_admin: row.bank_admin == null ? '0' : String(row.bank_admin), originalAdmin: cents(row.bank_admin), file: null, changed: false});
                 return drafts.get(row.key);
             }
             function summary() {

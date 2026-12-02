@@ -18,6 +18,13 @@ class Request_payment_model extends BF_Model
         return $value;
     }
 
+    // Keterangan kosong memakai format form jurnal lama: "<no_doc> <keperluan>" (keperluan expense = tr_expense.informasi).
+    public function journalNote($note, $noDoc, $purpose) {
+        $note = trim((string)$note);
+        if ($note !== '') return $note;
+        return mb_substr(trim(trim((string)$noDoc).' '.trim((string)$purpose)), 0, 150);
+    }
+
     public function id($value) {
         $value = $this->text($value,'ID',20);
         if (!ctype_digit($value) || !preg_match('/[1-9]/',$value)) throw new DomainException('ID tidak valid.');
