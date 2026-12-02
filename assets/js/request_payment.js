@@ -131,6 +131,7 @@
                         data.append('batch_token', form.attr('data-token'));
                         var edits = {}, files = [];
                         drafts.forEach(function (d, id) {
+                            if (d.changed && !String(d.keterangan).trim()) throw new Error('Keterangan wajib diisi untuk semua pembayaran.');
                             if (d.changed) edits[id] = {keterangan: d.keterangan, bank_admin: d.bank_admin};
                             if (d.file) { data.append('doc_file_' + id, d.file); files.push(id); }
                         });
@@ -162,6 +163,9 @@
             });
             detail.on('submit.requestPayment', function (event) {
                 event.preventDefault(); if (detail.data('payment-busy')) return;
+                // required HTML tetap meloloskan isian spasi saja.
+                var blank = false; detail.find('[data-journal-keterangan]').each(function () { if (!String(this.value).trim()) blank = true; });
+                if (blank) { showError('Keterangan wajib diisi di setiap baris jurnal.'); return; }
                 var data = new FormData(detail[0]);
                 if (detail.attr('data-action') === 'save_approval') {
                     Array.from(data.keys()).forEach(function (key) { if (/^items\[/.test(key)) data.delete(key); });

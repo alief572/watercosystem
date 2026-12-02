@@ -12,7 +12,7 @@
     ?>
     <tr><td><input type="hidden" name="items[<?= $i ?>][id]" value="<?= html_escape($r['id']) ?>">
     <?php if ($edit): ?><?= form_dropdown('items['.$i.'][coa]',$data_coa,$r['coa'],['class'=>'form-control','required'=>'required','aria-label'=>'COA baris '.($i+1)]) ?><?php else: ?><?= html_escape($r['no_perkiraan']) ?><?php endif; ?></td>
-    <td><input class="form-control" name="items[<?= $i ?>][keterangan]" value="<?= html_escape($r['keterangan']) ?>" aria-label="Keterangan baris <?= $i+1 ?>" <?= $edit ? '' : 'readonly' ?>></td>
+    <td><input class="form-control" name="items[<?= $i ?>][keterangan]" value="<?= html_escape($edit && trim((string)$r['keterangan']) === '' ? ($default_note ?? '') : $r['keterangan']) ?>" aria-label="Keterangan baris <?= $i+1 ?>" <?= $edit ? 'required maxlength="150" data-journal-keterangan' : 'readonly' ?>></td>
     <td><input class="form-control" name="items[<?= $i ?>][debet]" value="<?= $m->amount($d) ?>" data-journal-debet aria-label="Debet baris <?= $i+1 ?>" required <?= $edit ? '' : 'readonly' ?>></td>
     <td><input class="form-control" name="items[<?= $i ?>][kredit]" value="<?= $m->amount($k) ?>" data-journal-kredit aria-label="Kredit baris <?= $i+1 ?>" required <?= $edit ? '' : 'readonly' ?>></td></tr>
     <?php endforeach; ?>

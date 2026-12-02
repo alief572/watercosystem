@@ -318,6 +318,8 @@ class Request_payment extends Admin_Controller
                 [$s,$matched] = $this->matchedSource($p,$claimed); $this->sameVersion($batch['sources'][$id] ?? '',$s['version']); $edit = $edits[$id] ?? [];
                 $h['_source_actor'] = ($s['parent']['created_by'] ?? $s['header']['created_by'] ?? '') ?: $h['ids'];
                 $admin = $m->money($edit['bank_admin'] ?? $h['bank_admin'] ?? 0);
+                // Wajib bila user mengirim isian; baris yang tidak disentuh (mis. di halaman lain) memakai default.
+                if (array_key_exists('keterangan',$edit) && $m->text($edit['keterangan'],'Keterangan',150,false) === '') throw new DomainException('Keterangan pembayaran '.$h['no_doc'].' wajib diisi.');
                 $note = $m->journalNote($m->text($edit['keterangan'] ?? $h['keterangan'] ?? '','Keterangan',150,false),$h['no_doc'],$h['keperluan'] ?? '');
                 $number = 'BUK030'.$id;
                 if ($m->query('SELECT id FROM jurnal WHERE nomor=? LIMIT 1',[$number])->row()) throw new DomainException('Jurnal batch '.$id.' sudah ada. Perlu rekonsiliasi sebelum mengulang pembayaran.');
@@ -373,11 +375,21 @@ class Request_payment extends Admin_Controller
         try {
             $m = $this->Request_payment_model; $journal = $m->journal($number);
             if ($edit) foreach ($journal['rows'] as $row) if ((string)$row['stspos'] !== '0') throw new DomainException('Jurnal sudah diposting.');
-            foreach (['journal'=>$journal,'edit'=>$edit,'groups'=>$m->journalGroups($journal['rows']),'data_coa'=>$this->All_model->GetCoaCombo()] as $k=>$v) $this->template->set($k,$v);
+            $defaultNote = $edit ? $this->journalDefaultNote($journal['rows'][0]) : '';
+            foreach (['journal'=>$journal,'edit'=>$edit,'groups'=>$m->journalGroups($journal['rows']),'data_coa'=>$this->All_model->GetCoaCombo(),'default_note'=>$defaultNote] as $k=>$v) $this->template->set($k,$v);
             $this->template->title('Payment Jurnal'); $this->template->render($edit ? 'form_jurnal' : 'view_jurnal');
         } catch (DomainException $e) { show_error(html_escape($e->getMessage()),404); }
         catch (Throwable $e) { log_message('error','Payment journal form: '.$e->getMessage()); show_error('Jurnal tidak dapat dimuat.',500); }
         finally { $this->db->db_debug = $debug; }
+    }
+
+    // Isian awal keterangan di form jurnal: "<no_doc> <keperluan>" dari payment; jurnal lama memakai no_request + tr_expense.informasi.
+    private function journalDefaultNote($h) {
+        $m = $this->Request_payment_model; $noDoc = (string)($h['no_request'] ?? ''); $purpose = '';
+        $p = $m->query('SELECT no_doc,keperluan FROM payment_approve WHERE id=? LIMIT 1',[substr($h['nomor'],6)])->row_array();
+        if ($p) { $noDoc = (string)$p['no_doc']; $purpose = (string)$p['keperluan']; }
+        elseif ($noDoc !== '') $purpose = (string)($m->query('SELECT informasi FROM tr_expense WHERE no_doc=? LIMIT 1',[$noDoc])->row_array()['informasi'] ?? '');
+        return $m->journalNote('',$noDoc !== '' ? $noDoc : (string)$h['no_reff'],$purpose);
     }
 
     public function jurnal_save() {
@@ -388,22 +400,15 @@ class Request_payment extends Admin_Controller
             $groups = []; foreach ($m->journalGroups($original) as $g) $groups[$g['id']] = $g;
             $items = $this->rows($post['items'] ?? null);
             if (count($items) !== count($groups)) throw new DomainException('Susunan jurnal berubah.');
-            $debet = 0; $kredit = 0; $lines = []; $seen = []; $fallback = null;
+            $debet = 0; $kredit = 0; $lines = []; $seen = [];
             foreach ($items as $item) {
                 $id = $m->id($item['id'] ?? '');
                 if (!isset($groups[$id]) || isset($seen[$id])) throw new DomainException('Baris jurnal asing atau duplikat.'); $seen[$id] = true;
                 $d = $m->money($item['debet'] ?? ''); $k = $m->money($item['kredit'] ?? '');
                 $debet += $d; $kredit += $k;
-                // GL tidak boleh menerima keterangan kosong: pakai keterangan sumber, lalu "<no_doc> <keperluan>" dari payment.
+                // Wajib: form sudah terisi default, jadi kosong berarti sengaja dihapus user.
                 $note = $m->text($item['keterangan'] ?? '','Keterangan',150,false);
-                if ($note === '') $note = trim((string)$groups[$id]['keterangan']);
-                if ($note === '') {
-                    if ($fallback === null) {
-                        $p = $m->query('SELECT no_doc,keperluan FROM payment_approve WHERE id=? LIMIT 1',[substr($h['nomor'],6)])->row_array();
-                        $fallback = $m->journalNote('',$p['no_doc'] ?? $h['no_request'] ?? '',$p['keperluan'] ?? '');
-                    }
-                    $note = $fallback;
-                }
+                if ($note === '') throw new DomainException('Keterangan baris '.(count($lines)+1).' wajib diisi.');
                 $lines[] = ['tipe'=>'BUK','tanggal'=>$date,'no_reff'=>$h['nomor'],'no_perkiraan'=>$this->coa($item['coa'] ?? ''),
                     'keterangan'=>$note,'debet'=>$m->amount($d),'kredit'=>$m->amount($k)];
             }

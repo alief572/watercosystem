@@ -37,7 +37,8 @@ function fixture(kind = 'request', detailMode = false, manage = true) {
         find(selector) {
             return new Collection(this.nodes.flatMap(n => n.children).filter(n => selector === ':input' ||
                 selector === 'input[type="hidden"]' && n.attrs.type === 'hidden' ||
-                selector === 'input[type="checkbox"]:checked' && n.attrs.type === 'checkbox' && n.checked));
+                selector === 'input[type="checkbox"]:checked' && n.attrs.type === 'checkbox' && n.checked ||
+                selector === '[data-journal-keterangan]' && 'data-journal-keterangan' in n.attrs));
         }
         each(callback) { this.nodes.forEach((n, i) => callback.call(n, i, n)); return this; }
         on(event, selector, callback) { this.nodes.forEach(n => n.handlers.set(event + ':' + (typeof selector === 'string' ? selector : ''), callback || selector)); return this; }
@@ -111,6 +112,11 @@ assert.equal(payment.requests[0].data.values.get('batch_token'), 'token');
 assert.equal(JSON.parse(payment.requests[0].data.values.get('edits')).PAY202600001.bank_admin, '2.50');
 assert.equal(payment.requests[0].data.values.get('doc_file_PAY202600001'), file);
 payment.requests[0].success({save: true}); assert.equal(payment.window.reloaded, true);
+const mandatory = fixture('payment');
+const p2 = {key: 'PAY202600002', no_doc: 'ER-1', keperluan: 'KAS NEGARA', jumlah: '100', keterangan: '', bank_admin: '0'};
+assert.match(mandatory.configs[0].columns[8].render(p2), /value="ER-1 KAS NEGARA"/);
+mandatory.change(p2, 'keterangan', '   '); mandatory.submit();
+assert.equal(mandatory.confirmations.length, 0); assert.match(mandatory.notices.at(-1), /Keterangan wajib/);
 const view = fixture('approval', false, false);
 assert.equal(view.configs[0].columns.length, 11);
 assert.equal(view.configs[0].columns.at(-1).render({url: '/process'}), '');
@@ -122,6 +128,10 @@ detail.submit(); detail.confirmations.shift()(true);
 assert.equal(detail.requests[0].data.values.get('items[0][id]'), '99');
 assert.equal(detail.requests[0].data.values.has('items[8][id]'), false);
 detail.requests[0].error(); assert.equal(detail.button.disabled, false);
+const journalForm = fixture('jurnal', 'jurnal_save');
+const note = {attrs: {'data-journal-keterangan': ''}, name: 'items[0][keterangan]', value: ' ', disabled: false}; journalForm.form.children.push(note);
+journalForm.submit(); assert.equal(journalForm.confirmations.length, 0); assert.match(journalForm.notices.at(-1), /Keterangan wajib/);
+note.value = 'ER-1 KAS NEGARA'; journalForm.submit(); assert.equal(journalForm.confirmations.length, 1);
 if (process.env.PAYMENT_TEST_DB === '1') {
     const run = spawnSync('tmp/stock-booking-runtime/php/php.exe', ['-d', 'extension_dir=tmp/stock-booking-runtime/php/ext', '-d', 'extension=mysqli', 'tests/request_payment_test.php'],
         {encoding: 'utf8', env: {...process.env, PAYMENT_RENDER_JSON: '1'}});
