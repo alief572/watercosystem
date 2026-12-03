@@ -150,8 +150,8 @@
     <?php
     // print_r($id_bq);
     // exit;
-    $data_header        = $this->db->query("SELECT * FROM tr_invoice_payment WHERE kd_pembayaran ='$kodebayar'")->row();
-    $data_detail        = $this->db->query("SELECT sum(total_bayar_idr) as total_bayar FROM tr_invoice_payment_detail WHERE kd_pembayaran ='$kodebayar'")->row();
+    $data_header        = $this->db->query("SELECT * FROM tr_invoice_payment WHERE kd_pembayaran = ?", [$kodebayar])->row();
+    $data_detail        = $this->db->query("SELECT sum(total_bayar_idr) as total_bayar FROM tr_invoice_payment_detail WHERE kd_pembayaran = ?", [$kodebayar])->row();
     //$alamat_cust        =  $this->db->query("SELECT * FROM master_customer WHERE id_customer = '$data_header->id_customer'")->row();
     //$pay_term           =  $this->db->query("SELECT * FROM quotation_payment_term WHERE id_quotation = '$data_header->no_ipp'")->row(); 
     // $dt_fabric          = $this->db->query("SELECT * FROM tr_invoice_detail WHERE no_invoice ='$no_invoice' AND kategori_detail ='FABRIC'")->result();
@@ -164,10 +164,12 @@
 
     <?php
     $inv          =  $this->db->query("SELECT * FROM tr_invoice WHERE no_invoice = '$data_header->no_invoice' ")->row();
-    $alamat_cust =  $this->db->query("SELECT * FROM master_customers WHERE name_customer = '$data_header->nm_customer'")->row();
-    $coa = $data_header->kd_bank;
+    // Nama di penerimaan bisa beda dengan master (mis. diawali "Bapak"), jadi cari by id dulu.
+    $alamat_cust = $this->db->query("SELECT address_office FROM master_customers WHERE id_customer = ?", [$data_header->id_customer])->row()
+        ?: $this->db->query("SELECT address_office FROM master_customers WHERE name_customer = ?", [$data_header->nm_customer])->row()
+        ?: $this->db->query("SELECT c.address_office FROM tr_invoice_payment_detail d JOIN tr_invoice i ON i.no_invoice = d.no_invoice JOIN master_customers c ON c.id_customer = i.id_customer WHERE d.kd_pembayaran = ? LIMIT 1", [$kodebayar])->row();
 
-    $nmbank = $this->db->query("SELECT nama FROM gl_waterco.coa_master WHERE no_perkiraan='$coa'")->row();
+    $nmbank = $this->db->query("SELECT nama FROM gl_waterco.coa_master WHERE no_perkiraan = ?", [$data_header->kd_bank])->row();
     ?>
     <table border="0px" cellspacing="0" width='100%' valign="top">
         <tr>
@@ -216,12 +218,12 @@
                     <tr>
                         <td width='95' align="left">Alamat Customer</td>
                         <td width='10' align="left">:</td>
-                        <td width='220' align="left"><?= $alamat_cust->address_office ?></td>
+                        <td width='220' align="left"><?= $alamat_cust->address_office ?? '' ?></td>
                     </tr>
                     <tr>
                         <td width='95' align="left">Bank </td>
                         <td width='10' align="left">:</td>
-                        <td width='220' align="left"><?= $nmbank->nama ?></td>
+                        <td width='220' align="left"><?= $nmbank->nama ?? '' ?></td>
                     </tr>
                     <tr>
                         <td width='95' align="left">Keterangan pembayaran</td>
@@ -284,7 +286,7 @@
 
             <?php
 
-            $detail        = $this->db->query("SELECT * FROM tr_invoice_payment_detail WHERE kd_pembayaran ='$kodebayar'")->result();
+            $detail        = $this->db->query("SELECT * FROM tr_invoice_payment_detail WHERE kd_pembayaran = ?", [$kodebayar])->result();
 
 
 
