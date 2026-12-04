@@ -107,42 +107,8 @@ class Ms_kurs extends Admin_Controller
 		$this->auth->restrict($this->managePermission);
 		$post = $this->input->post();
 		$this->db->trans_begin();
-		
-		$data_update = [
-			'aktif' 		=> 'N',
-			'modified_by' 	=> $this->auth->user_id()
-		];
-		$this->db->update("ms_kurs",$data_update);
+		$this->Ms_kurs_model->set_kurs_aktif($post['kurs'], $this->auth->user_id());
 
-		$data = [
-			'nilai_kurs'		=> $post['kurs'],
-			'aktif'				=> 'Y',
-			'created_on'		=> date('Y-m-d H:i:s'),
-			'created_by'		=> $this->auth->user_id(),
-			'deleted'			=> '0'
-		];
-
-		$insert = $this->db->insert("ms_kurs",$data);
-
-		$pl = $this->db->query("select * from ms_product_pricelist")->result();
-		// print_r($pl);
-		// exit;
-
-		foreach($pl AS $record){
-			$kurs  = $post['kurs'];
-			$harga = $record->total_pricelist * $kurs;
-			$id_pl =  $record->id_product_pricelist;
-			$data_kurs = [
-				'kurs' 				=> $kurs,
-				'harga_rupiah' 		=> $harga				
-			];
-
-			$this->db->where('id_product_pricelist',$id_pl)->update("ms_product_pricelist",$data_kurs);
-			
-			
-		}
-
-		
 		if($this->db->trans_status() === FALSE){
 			$this->db->trans_rollback();
 			$status	= array(
@@ -196,24 +162,9 @@ class Ms_kurs extends Admin_Controller
     {
         $this->auth->restrict($this->addPermission);
 		$post = $this->input->post();
-		$code = $this->Ms_kurs_model->generate_id();
 		$this->db->trans_begin();
-		$data_update = [
-			'aktif' 		=> 'N',
-			'modified_by' 	=> $this->auth->user_id()
-		];
-		$this->db->update("ms_kurs",$data_update);
+		$this->Ms_kurs_model->set_kurs_aktif($post['kurs'], $this->auth->user_id());
 
-		$data = [
-			'nilai_kurs'		=> $post['kurs'],
-			'aktif'				=> 'Y',
-			'created_on'		=> date('Y-m-d H:i:s'),
-			'created_by'		=> $this->auth->user_id(),
-			'deleted'			=> '0'
-		];
-		
-		$insert = $this->db->insert("ms_kurs",$data);
-		
 		if($this->db->trans_status() === FALSE){
 			$this->db->trans_rollback();
 			$status	= array(

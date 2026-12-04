@@ -105,9 +105,14 @@ class Ms_kurs_model extends BF_Model
         $filtered = $this->db->count_all_results('ms_kurs');
 
         $apply_search();
-        $col = isset($order['column'], $cols[(int) $order['column']]) ? $cols[(int) $order['column']] : 'id';
-        $dir = (isset($order['dir']) && $order['dir'] === 'desc') ? 'desc' : 'asc';
-        $this->db->order_by($col, $dir);
+        if (isset($order['column'], $cols[(int) $order['column']])) {
+            $col = $cols[(int) $order['column']];
+            $dir = (isset($order['dir']) && $order['dir'] === 'desc') ? 'desc' : 'asc';
+            $this->db->order_by($col, $dir);
+        } else {
+            // default: data terbaru di atas
+            $this->db->order_by('id', 'desc');
+        }
         if ($length > 0) {
             $this->db->limit($length, $start);
         }
@@ -117,6 +122,32 @@ class Ms_kurs_model extends BF_Model
             'filtered' => $filtered,
             'data'     => $this->db->get('ms_kurs')->result(),
         );
+    }
+
+    /**
+     * Jadikan $nilai sebagai kurs aktif: nonaktifkan kurs lama, insert kurs baru,
+     * lalu hitung ulang kurs & harga_rupiah di ms_product_pricelist.
+     * Pemanggil wajib membungkus dengan transaksi.
+     */
+    public function set_kurs_aktif($nilai, $user_id)
+    {
+        $this->db->update('ms_kurs', array(
+            'aktif'       => 'N',
+            'modified_by' => $user_id,
+        ));
+
+        $this->db->insert('ms_kurs', array(
+            'nilai_kurs' => $nilai,
+            'aktif'      => 'Y',
+            'created_on' => date('Y-m-d H:i:s'),
+            'created_by' => $user_id,
+            'deleted'    => '0',
+        ));
+
+        // harga rupiah pricelist harus selalu mengikuti kurs aktif
+        $this->db->set('kurs', $nilai)
+            ->set('harga_rupiah', 'total_pricelist * ' . (float) $nilai, false)
+            ->update('ms_product_pricelist');
     }
 
     function getById($id)

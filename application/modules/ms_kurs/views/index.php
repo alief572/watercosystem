@@ -189,6 +189,7 @@ thead input {
 				url: siteurl + 'ms_kurs/get_data_json',
 				type: 'POST'
 			},
+			order: [],
 			columnDefs: [{ orderable: false, targets: [0<?= $ENABLE_MANAGE ? ', 4' : '' ?>] }]
 		});
     	// $('#example1 thead tr').clone(true).appendTo( '#example1 thead' );
