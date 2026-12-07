@@ -158,7 +158,7 @@ date_default_timezone_set("Asia/Bangkok");
 	}
 ?>
 
-        <table class='gridtable'  cellpadding='0' cellspacing='0' width='100%' style='width:100% !important;'>
+        <table class='gridtable'  cellpadding='0' cellspacing='0' width='100%' style='width:100%;'>
 			<thead style='vertical-align:middle;'>
 			<tr class='bg-blue'>
 			<th width='20%'>No PO</th>

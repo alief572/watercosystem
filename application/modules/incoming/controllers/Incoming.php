@@ -1351,7 +1351,7 @@ class Incoming extends Admin_Controller
         	<table width="100%" border="0"  style="font-size:7.5pt !important;max-height:100px;border-spacing:-1px">
 			<tr>
 			<td align="left"width="70%" valign="top" >
-            <img src="assets/images/logo_waterco.png" alt="" height="100" width="250">
+            <img src="' . FCPATH . 'assets/images/logo_waterco.png" alt="" height="100" width="250">
         	</td>
 			<td align="right" valign="top" width="30%">
 			<br>
