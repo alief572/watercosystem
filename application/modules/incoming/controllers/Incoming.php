@@ -1348,7 +1348,7 @@ class Incoming extends Admin_Controller
 		$header = '
           <br>
 
-        	<table width="100%" border="0"  style="font-size:7.5pt !important;max-height:100px;border-spacing:-1px">
+        	<table width="100%" border="0"  style="font-size:7.5pt;max-height:100px;border-spacing:-1px">
 			<tr>
 			<td align="left"width="70%" valign="top" >
             <img src="' . FCPATH . 'assets/images/logo_waterco.png" alt="" height="100" width="250">
@@ -1384,31 +1384,31 @@ class Incoming extends Admin_Controller
 		  <br>
           <table border="0" width="100%">
             <tr><b>
-                  <td width="15%" style="font-size:8pt !important;vertical-align:top"><b>No.Dokumen</b></td>
-				 <td width="1%" style="font-size:8pt !important;vertical-align:top"><b>:</b></td>
-				 <td width="35%" style="font-size:8pt !important;vertical-align:top"><b>' . @$head->id_incoming . '</b></td>
-				  <td width="15%" style="font-size:8pt !important;vertical-align:top"><b>Supplier </b></td>
-				 <td width="3%" style="font-size:8pt !important;vertical-align:top"><b> :</b></td>
-				 <td width="35%" style="font-size:8pt !important;vertical-align:top"><b>' . @$suplier[0]->name_suplier . '</b></td>
+                  <td width="15%" style="font-size:8pt;vertical-align:top"><b>No.Dokumen</b></td>
+				 <td width="1%" style="font-size:8pt;vertical-align:top"><b>:</b></td>
+				 <td width="35%" style="font-size:8pt;vertical-align:top"><b>' . @$head->id_incoming . '</b></td>
+				  <td width="15%" style="font-size:8pt;vertical-align:top"><b>Supplier </b></td>
+				 <td width="3%" style="font-size:8pt;vertical-align:top"><b> :</b></td>
+				 <td width="35%" style="font-size:8pt;vertical-align:top"><b>' . @$suplier[0]->name_suplier . '</b></td>
 		 </b> </tr>
 		
 		  <tr><b>
-		         <td width="10%" style="font-size:8pt !important;vertical-align:top"><b>Tanggal Transaksi</b></td>
-				 <td width="1%" style="font-size:8pt !important;vertical-align:top"><b>:</b></td>
-				 <td width="35%" style="font-size:8pt !important;vertical-align:top"><b>' . date('d F Y', strtotime(@$head->tanggal)) . '</b></td>
-				 <td width="10%" style="font-size:8pt !important;vertical-align:top"><b>Gudang</b></td>
-				 <td width="1%" style="font-size:8pt !important;vertical-align:top"><b>:</b></td>
-				 <td width="35%" style="font-size:8pt !important;vertical-align:top"><b>' . @$head->namagudang . '</b></td>
+		         <td width="10%" style="font-size:8pt;vertical-align:top"><b>Tanggal Transaksi</b></td>
+				 <td width="1%" style="font-size:8pt;vertical-align:top"><b>:</b></td>
+				 <td width="35%" style="font-size:8pt;vertical-align:top"><b>' . date('d F Y', strtotime(@$head->tanggal)) . '</b></td>
+				 <td width="10%" style="font-size:8pt;vertical-align:top"><b>Gudang</b></td>
+				 <td width="1%" style="font-size:8pt;vertical-align:top"><b>:</b></td>
+				 <td width="35%" style="font-size:8pt;vertical-align:top"><b>' . @$head->namagudang . '</b></td>
 
 
 		 </b> </tr>
 		    <tr><b>
-                 <td width="10%" style="font-size:8pt !important;vertical-align:top"><b>PIC</b></td>
-                 <td width="1%" style="font-size:8pt !important;vertical-align:top"><b>:</b></td>
-				 <td width="35%" style="font-size:8pt !important;vertical-align:top"><b>' . @$head->pic . '</b></td>
-				 <td width="10%" style="font-size:8pt !important;vertical-align:top"><b>Keterangan</b></td>
-                 <td width="1%" style="font-size:8pt !important;vertical-align:top"><b>:</b></td>
-				 <td width="35%" style="font-size:8pt !important;vertical-align:top"><b>' . $head->keterangan . '</b></td>
+                 <td width="10%" style="font-size:8pt;vertical-align:top"><b>PIC</b></td>
+                 <td width="1%" style="font-size:8pt;vertical-align:top"><b>:</b></td>
+				 <td width="35%" style="font-size:8pt;vertical-align:top"><b>' . @$head->pic . '</b></td>
+				 <td width="10%" style="font-size:8pt;vertical-align:top"><b>Keterangan</b></td>
+                 <td width="1%" style="font-size:8pt;vertical-align:top"><b>:</b></td>
+				 <td width="35%" style="font-size:8pt;vertical-align:top"><b>' . $head->keterangan . '</b></td>
 
 		 </b> </tr>
 		 </table>
