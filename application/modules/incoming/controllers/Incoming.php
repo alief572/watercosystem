@@ -1417,15 +1417,6 @@ class Incoming extends Admin_Controller
 		  <hr>
 		  ';
 		$this->mpdf->SetHTMLHeader($header, '0', true);
-		$tglprint = date("d-m-Y H:i:s");
-		$this->mpdf->SetHTMLFooter('
-        <hr>
-       	<div id="footer">
-        <table>
-            <tr><td>PT Waterco Indonesia - Printed By ' . ucwords($session['username']) . ' On ' . $tglprint . ' </td></tr>
-        </table>
-        </div>
-        ');
 		$this->mpdf->AddPageByArray(['orientation' => 'P', 'margin-top' => 80, 'margin-bottom' => 15, 'margin-left' => 5, 'margin-right' => 10, 'margin-header' => 0, 'margin-footer' => 0,]);
 		$this->mpdf->WriteHTML($show);
 		$this->mpdf->Output();
