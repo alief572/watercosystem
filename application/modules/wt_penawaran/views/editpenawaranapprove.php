@@ -121,7 +121,7 @@
 				        <label for='email_customer'>Order Status</label>
 			        </div>
 			        <div class='col-md-8' id="">
-					    <select id="order_sts" name="order_sts" class="form-control select" disabled>
+					    <select id="order_sts" name="order_sts" class="form-control select" <?= $results['has_so'] ? 'disabled' : 'required' ?>>
 							<option value="">--Pilih--</option>
                            <?php if($hd->order_status== 'stk'){ ?>
 						    <option value="stk" selected>Stock</option>
@@ -263,6 +263,12 @@
 
 			$('.select').select2({
 				width: '100%'
+			});
+			// Potensial Loss tergantung Order Status, jadi hitung ulang semua baris saat diganti.
+			$('#order_sts').on('change', function() {
+				$('#list_spk input[id^="used_qty_"]').each(function() {
+					HitungLoss(this.id.replace('used_qty_', ''));
+				});
 			});
 	$('#simpan-com').click(function(e){
 			e.preventDefault();

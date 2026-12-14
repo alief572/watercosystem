@@ -85,6 +85,7 @@ class Wt_penawaran extends Admin_Controller
 			'top' => $top,
 			'header' => $header,
 			'detail' => $detail,
+			'has_so' => $this->hasSalesOrder($id),
 		];
 
 		$this->template->set('results', $data);
@@ -277,6 +278,22 @@ class Wt_penawaran extends Admin_Controller
 			'nilai_ppn'				=> str_replace(',', '', $post['totalppn']),
 			'grand_total'			=> str_replace(',', '', $post['grandtotal'])
 		];
+
+		// Order Status hanya boleh berubah selama penawaran belum punya SO (SO menyimpan salinannya sendiri).
+		$orderSts = $post['order_sts'] ?? null;
+		if (in_array($orderSts, ['stk', 'ind'], true)) {
+			// FOR UPDATE: kunci yang sama dipakai saat create SO, supaya tidak saling mendahului.
+			$current = $this->db->query('SELECT order_status FROM tr_penawaran WHERE no_penawaran=? FOR UPDATE', [$code])->row();
+			if ($current && $current->order_status !== $orderSts) {
+				if ($this->hasSalesOrder($code)) {
+					$this->db->trans_rollback();
+					echo json_encode(['pesan' => 'Order Status tidak bisa diubah karena penawaran sudah memiliki SO.', 'code' => $code, 'status' => 0]);
+					return;
+				}
+				$data['order_status'] = $orderSts;
+			}
+		}
+
 		//Edit Data
 		$this->db->where('no_penawaran', $code)->update("tr_penawaran", $data);
 
@@ -335,6 +352,12 @@ class Wt_penawaran extends Admin_Controller
 		}
 
 		echo json_encode($status);
+	}
+
+	// SO yang dibatalkan (deleted_by terisi) tidak dihitung.
+	private function hasSalesOrder($no_penawaran)
+	{
+		return $this->db->query('SELECT 1 FROM tr_sales_order WHERE no_penawaran=? AND deleted_by IS NULL LIMIT 1', [$no_penawaran])->num_rows() > 0;
 	}
 
 	function getemail()
@@ -1187,6 +1210,7 @@ class Wt_penawaran extends Admin_Controller
 			'top' => $top,
 			'header' => $header,
 			'detail' => $detail,
+			'has_so' => $this->hasSalesOrder($id),
 		];
 
 		$this->template->set('results', $data);
