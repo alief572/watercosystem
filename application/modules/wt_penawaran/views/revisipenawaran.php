@@ -168,7 +168,8 @@
                                     <?php $loop=0;
 									foreach ($results['detail'] as $dt_spk){$loop++; 
 
-		                                $material = $this->db->query("SELECT a.* FROM ms_inventory_category3 as a ")->result();
+		                                // Item terhapus/nonaktif disembunyikan, kecuali yang sudah dipakai baris ini (kalau hilang, baris terbuang saat Simpan).
+		                                $material = $this->db->query("SELECT a.* FROM ms_inventory_category3 as a WHERE (a.deleted <> '1' AND a.aktif <> 'nonaktif') OR a.id_category3 = ?", [$dt_spk->id_category3])->result();
                                         echo "
                                         <tr id='tr_$loop'>
                                            
