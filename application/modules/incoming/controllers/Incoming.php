@@ -302,10 +302,14 @@ class Incoming extends Admin_Controller
 
 			$bntk = $this->db->query("SELECT id_bentuk as bentuk FROM ms_inventory_category3 WHERE id_category3='$id_material'")->row();
 
-			$bentuk = $bntk->bentuk;
+			$bentuk = $bntk->bentuk ?? '';
 			$dens = $this->db->query("SELECT density FROM view_material WHERE id_category3='$id_material' AND bentuk='$bentuk'")->row();
 
 			$thick = $this->db->query("SELECT nilai_dimensi as thickness FROM view_material WHERE id_category3='$id_material' AND bentuk='$bentuk' AND nama='THICKNESS'")->row();
+
+			// material tanpa data dimensi/density di view_material -> jangan error di PHP 8
+			$thick_val = (float) ($thick->thickness ?? 0);
+			$dens_val = (float) ($dens->density ?? 0);
 
 			$roll = (int) substr((string) ($idroll->id_roll ?? ''), -3) + 1;
 			$idroll = $id_material . "-" . str_pad($roll, 3, "0", STR_PAD_LEFT);
@@ -338,14 +342,14 @@ class Incoming extends Admin_Controller
 		<td				hidden	><input  type='text' 		value='" . number_format($mt->nominal_kurs) . "'		class='form-control input-sm text-right' id='dt_kurs_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][kurs]' 		readonly></td>
 	
 		<td hidden> 
-		Thickness : " . $thick->thickness . " <br>
-		Density   : " . $dens->density . " <br>
-		Width     : " . number_format($material->width, 2) . " <br>
-		Ttl Weight: " . number_format($material->totalwidth, 2) . " <br>
-		
-		<input  type='hidden' 		value='" . number_format($thick->thickness, 2) . "'		class='form-control input-sm text-right' id='dt_thickness_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][thickness]' 		readonly>
-		
-		<input  type='hidden' 		value='" . number_format($dens->density, 2) . "'		class='form-control input-sm text-right' id='dt_density_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][density]' 		readonly>
+		Thickness : " . $thick_val . " <br>
+		Density   : " . $dens_val . " <br>
+		Width     : " . number_format((float) $material->width, 2) . " <br>
+		Ttl Weight: " . number_format((float) $material->totalwidth, 2) . " <br>
+
+		<input  type='hidden' 		value='" . number_format($thick_val, 2) . "'		class='form-control input-sm text-right' id='dt_thickness_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][thickness]' 		readonly>
+
+		<input  type='hidden' 		value='" . number_format($dens_val, 2) . "'	class='form-control input-sm text-right' id='dt_density_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][density]' 		readonly>
 		
 		</td>
 		
@@ -407,10 +411,12 @@ class Incoming extends Admin_Controller
 
 			$bntk = $this->db->query("SELECT id_bentuk as bentuk FROM ms_inventory_category3 WHERE id_category3='$id_material'")->row();
 
-			$bentuk = $bntk->bentuk;
+			$bentuk = $bntk->bentuk ?? '';
 			$dens = $this->db->query("SELECT density FROM view_material WHERE id_category3='$id_material' AND bentuk='$bentuk'")->row();
 
 			$thick = $this->db->query("SELECT nilai_dimensi as thickness FROM view_material WHERE id_category3='$id_material' AND bentuk='$bentuk' AND nama='THICKNESS'")->row();
+			$thick_val = (float) ($thick->thickness ?? 0);
+			$dens_val = (float) ($dens->density ?? 0);
 
 			$no++;
 			echo "
@@ -426,8 +432,8 @@ class Incoming extends Admin_Controller
 		
 		<td				hidden	>
 		
-		<input  type='hidden' 		value='" . number_format($thick->thickness, 2) . "'		class='form-control input-sm text-right' id='dt_thickness_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][thickness]' 		readonly>		
-		<input  type='hidden' 		value='" . number_format($dens->density, 2) . "'		class='form-control input-sm text-right' id='dt_density_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][density]' 		readonly>
+		<input  type='hidden' 		value='" . number_format($thick_val, 2) . "'		class='form-control input-sm text-right' id='dt_thickness_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][thickness]' 		readonly>
+		<input  type='hidden' 		value='" . number_format($dens_val, 2) . "'		class='form-control input-sm text-right' id='dt_density_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][density]' 		readonly>
 		<input  type='number' 		value='" . $material->width . "'		class='form-control' id='dt_weight_" . $id . "_" . $no . "' 			required name='dt[" . $id . "][detail][" . $no . "][weight]' 		readonly>
 		
 		</td>
