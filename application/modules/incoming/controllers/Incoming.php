@@ -277,6 +277,8 @@ class Incoming extends Admin_Controller
 		$id 	= $_GET['id'];
 		$no 	= $_GET['no'];
 		$no_po 	= $_GET['nopo'];
+		$tanggal = date('Y-m-d');
+		$loop = $id;
 
 
 		$mt     = $this->db->query("SELECT * FROM tr_purchase_order WHERE no_po = '" . $no_po . "'  ")->row();
@@ -299,7 +301,7 @@ class Incoming extends Admin_Controller
 
 			$thick = $this->db->query("SELECT nilai_dimensi as thickness FROM view_material WHERE id_category3='$id_material' AND bentuk='$bentuk' AND nama='THICKNESS'")->row();
 
-			$roll = substr($idroll->id_roll, -3) + 1;
+			$roll = (int) substr((string) ($idroll->id_roll ?? ''), -3) + 1;
 			$idroll = $id_material . "-" . str_pad($roll, 3, "0", STR_PAD_LEFT);
 
 
