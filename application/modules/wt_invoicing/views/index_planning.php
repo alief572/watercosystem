@@ -9,6 +9,19 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 	thead input {
 		width: 100%;
 	}
+
+	/* HP: kolom tidak digencet, supaya scrollX DataTables (footer tema) aktif */
+	@media screen and (max-width: 767px) {
+		.box-body table th,
+		.box-body table td {
+			white-space: nowrap;
+		}
+
+		.box-body table td.col-keterangan {
+			white-space: normal;
+			min-width: 200px;
+		}
+	}
 </style>
 <div id='alert_edit' class="alert alert-success alert-dismissable" style="padding: 15px; display: none;"></div>
 <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.css') ?>">
@@ -87,7 +100,7 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 								<td align='right'><?= number_format($record->nilai_tagih, 2) ?></td>
 								<td><?= $record->nama_top ?></td>
 								<td><?= $record->payment ?></td>
-								<td><?= $record->ket_tagih ?></td>
+								<td class="col-keterangan"><?= $record->ket_tagih ?></td>
 								<td><?php if ($record->upload_po <> null) : ?>
 										<a class="btn btn-primary btn-sm" target="_blank" href="<?= '.' . $record->upload_po ?>" title="View PO"><i class="fa fa-eye"></i>
 										</a>
