@@ -9,6 +9,19 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 	thead input {
 		width: 100%;
 	}
+
+	/* HP: kolom tidak digencet, tabel digeser ke samping */
+	@media screen and (max-width: 767px) {
+		#tbl_plan_tagih th,
+		#tbl_plan_tagih td {
+			white-space: nowrap;
+		}
+
+		#tbl_plan_tagih td.col-keterangan {
+			white-space: normal;
+			min-width: 200px;
+		}
+	}
 </style>
 <div id='alert_edit' class="alert alert-success alert-dismissable" style="padding: 15px; display: none;"></div>
 <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.css') ?>">
@@ -122,7 +135,7 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 			{ data: 'no' }, { data: 'no_so' }, { data: 'customer' }, { data: 'marketing' },
 			{ data: 'tgl_so' }, { data: 'tgl_inv' }, { data: 'nilai_so', className: 'text-right' },
 			{ data: 'persentase' }, { data: 'nilai_tagih', className: 'text-right' }, { data: 'top' },
-			{ data: 'payment' }, { data: 'keterangan' }, { data: 'po' }
+			{ data: 'payment' }, { data: 'keterangan', className: 'col-keterangan' }, { data: 'po' }
 		];
 		var noSort = [0, 12];
 		<?php if ($ENABLE_MANAGE) : ?>
@@ -138,6 +151,8 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 			columns: columns,
 			columnDefs: [{ orderable: false, targets: noSort }]
 		});
+		// Bungkus tabelnya saja, supaya search & pagination tidak ikut tergeser
+		$('#tbl_plan_tagih').wrap('<div class="table-responsive"></div>');
 	});
 
 	$(document).on('click', '.edit', function(e) {
