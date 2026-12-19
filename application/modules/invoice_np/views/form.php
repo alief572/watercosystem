@@ -123,7 +123,7 @@ if (isset($results['data']->ppn_persen)) {
 
 			<div class="box-body">
 				<div class="table-responsive">
-					<table class="table-bordered table-striped table-condensed table-responsive">
+					<table class="table-bordered table-striped table-condensed table-responsive tbl-detail-np">
 						<thead>
 							<tr class="bg-primary">
 								<th class="text-nowrap" width="1%">No.</th>
@@ -179,22 +179,22 @@ if (isset($results['data']->ppn_persen)) {
 							}
 		?>
 		</tbody>
-		<footer>
+		<tfoot>
 			<tr>
-				<td colspan="3" rowspan=3></td>
-				<td colspan="2">Sub Total</td>
+				<td colspan="3" rowspan=3 class="tf-spacer"></td>
+				<td colspan="2" class="tf-label">Sub Total</td>
 				<td><input type="text" class="form-control divide input-sm" id="total_dpp_usd" name="total_dpp_usd" value="<?= $total_dpp_usd ?>" placeholder="Sub Total" tabindex="-1" readonly></td>
-				<td rowspan=3></td>
+				<td rowspan=3 class="tf-spacer"></td>
 			</tr>
 			<tr>
-				<td colspan="2">PPN</td>
+				<td colspan="2" class="tf-label">PPN</td>
 				<td><input type="text" class="form-control divide input-sm" id="total_ppn_idr" name="total_ppn_idr" value="<?= $total_ppn_idr ?>" placeholder="PPN" tabindex="-1" readonly></td>
 			</tr>
 			<tr>
-				<td colspan="2">Total Invoice</td>
+				<td colspan="2" class="tf-label">Total Invoice</td>
 				<td><input type="text" class="form-control divide input-sm" id="total_invoice_usd" name="total_invoice_usd" value="<?= $total_invoice_usd ?>" placeholder="Grand Total" tabindex="-1" readonly></td>
 			</tr>
-		</footer>
+		</tfoot>
 		</table>
 			</div>
 		</div>
@@ -217,6 +217,119 @@ if (isset($results['data']->ppn_persen)) {
 <style type="text/css">
 	#unit_chosen {
 		width: 100% !important;
+	}
+
+	/* Mobile: tiap item detail tampil sebagai kartu, label kolom dari data-header. */
+	@media screen and (max-width: 767px) {
+		#frm_data .form-group.row>label {
+			margin-top: 8px;
+			margin-bottom: 2px;
+		}
+
+		/* spacer kosong di baris PPN/PPH tidak perlu di HP */
+		#frm_data .form-group.row>.col-sm-2:empty {
+			display: none;
+		}
+
+		#frm_data .form-control,
+		#frm_data .btn {
+			min-height: 40px;
+			font-size: 16px; /* cegah iOS zoom saat fokus input */
+		}
+
+		.tbl-detail-np,
+		.tbl-detail-np thead,
+		.tbl-detail-np tbody,
+		.tbl-detail-np tfoot,
+		.tbl-detail-np tr,
+		.tbl-detail-np td {
+			display: block;
+			width: 100% !important;
+			border: 0;
+			box-sizing: border-box;
+		}
+
+		.tbl-detail-np thead tr {
+			background: none;
+		}
+
+		.tbl-detail-np thead th {
+			display: none;
+		}
+
+		/* tombol Tambah ada di kolom header terakhir; tampilkan sebagai tombol penuh */
+		.tbl-detail-np thead th:last-child {
+			display: block;
+			width: 100% !important;
+			padding: 0 0 8px;
+			background: none;
+		}
+
+		.tbl-detail-np thead th:last-child .btn {
+			width: 100%;
+		}
+
+		.tbl-detail-np tbody tr.delAll {
+			border: 1px solid #ddd;
+			border-radius: 3px;
+			margin-bottom: 12px;
+			padding: 6px 10px;
+			background: #fff;
+		}
+
+		.tbl-detail-np tbody td {
+			padding: 4px 0;
+		}
+
+		.tbl-detail-np tbody td[data-header]::before {
+			content: attr(data-header);
+			display: block;
+			font-weight: 600;
+			color: #555;
+			margin-bottom: 2px;
+		}
+
+		.tbl-detail-np tbody td input.form-control,
+		.tbl-detail-np tbody td textarea.form-control {
+			width: 100% !important;
+		}
+
+		.tbl-detail-np tbody td .btn {
+			width: 100%;
+			margin-top: 4px;
+		}
+
+		.tbl-detail-np tfoot tr {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-top: 6px;
+		}
+
+		.tbl-detail-np tfoot td {
+			padding: 0;
+		}
+
+		.tbl-detail-np tfoot td.tf-spacer {
+			display: none;
+		}
+
+		.tbl-detail-np tfoot td.tf-label {
+			flex: 0 0 38%;
+			width: auto !important;
+			font-weight: 600;
+		}
+
+		.tbl-detail-np tfoot td:not(.tf-label):not(.tf-spacer) {
+			flex: 1;
+			width: auto !important;
+		}
+
+		#frm_data .box-footer .btn {
+			display: block;
+			width: 100%;
+			margin: 0 0 8px;
+		}
 	}
 </style>
 
