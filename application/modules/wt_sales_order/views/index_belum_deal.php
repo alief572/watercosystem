@@ -23,7 +23,7 @@ thead input {
 	<!-- /.box-header -->
 	<!-- /.box-header -->
 	<div class="box-body">
-		<table id="example1" class="table table-bordered table-striped">
+		<div class="table-responsive"><table id="example1" class="table table-bordered table-striped">
 		<thead>
 		<tr>
 			<th>#</th>
@@ -117,7 +117,7 @@ thead input {
 				}
 			 }  ?>
 		</tbody>
-		</table>
+		</table></div>
 	</div>
 	<!-- /.box-body -->
 </div>
