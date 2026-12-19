@@ -151,7 +151,7 @@ foreach ($results['header'] as $hd) {
 									</div>
 								<?php } ?>
 								<div class="form-group row">
-									<table class='table table-bordered table-striped'>
+									<div class="table-responsive"><table class='table table-bordered table-striped'>
 										<thead>
 											<tr class='bg-blue'>
 
@@ -243,7 +243,7 @@ foreach ($results['header'] as $hd) {
 											</tr>
 
 										</tfoot>
-									</table>
+									</table></div>
 								</div>
 							</div>
 						</div>

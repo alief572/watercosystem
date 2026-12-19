@@ -136,8 +136,15 @@
 		text-align: right !important;
 	}
 
+	/* sel terakhir biasanya kolom aksi dengan beberapa tombol: boleh turun baris, rata kanan */
 	.tbl-cards tbody td:last-child {
 		border-bottom: 0;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+
+	.tbl-cards tbody td:last-child::before {
+		margin-right: auto;
 	}
 
 	/* kolom aksi (tombol): rata kanan dan wrap, tombol cukup besar untuk jari */

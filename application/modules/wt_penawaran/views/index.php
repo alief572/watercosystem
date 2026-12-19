@@ -25,7 +25,7 @@ $ENABLE_DELETE  = has_permission('Penawaran.Delete');
 	<!-- /.box-header -->
 	<!-- /.box-header -->
 	<div class="box-body table-responsive">
-		<table id="example5" class="table table-bordered table-striped">
+		<table id="example5" class="table table-bordered table-striped tbl-cards">
 			<thead>
 				<tr>
 					<th>#</th>
@@ -111,6 +111,8 @@ $ENABLE_DELETE  = has_permission('Penawaran.Delete');
 <!-- /.modal -->
 
 <!-- DataTables -->
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="https://cdn.datatables.net/3.0.1/js/dataTables.min.js"></script>
 
