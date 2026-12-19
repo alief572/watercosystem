@@ -17,7 +17,7 @@ thead input {
 	<!-- /.box-header -->
 	<!-- /.box-header -->
 	<div class="box-body">
-		<table id="example2" class="table table-bordered table-striped">
+		<table id="example2" class="table table-bordered table-striped tbl-cards">
 		<thead>
 		<tr>
 			<th>#</th>
@@ -165,6 +165,8 @@ thead input {
 <!-- DataTables -->
 <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js')?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.min.js')?>"></script>
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 
 <script src="https://cdn.datatables.net/buttons/1.6.1/js/dataTables.buttons.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>

@@ -18,7 +18,7 @@ thead input {
 		<a class="btn btn-success btn-sm" id="btn_excel" href="<?= base_url('wt_invoicing/export_close') ?>"><i class="fa fa-file-excel-o"></i> Excel</a>
 	</div>
 	<div class="box-body">
-		<table id="example2" class="table table-bordered table-striped">
+		<table id="example2" class="table table-bordered table-striped tbl-cards">
 		<thead>
 		<tr>
 			<th>#</th>
@@ -106,6 +106,8 @@ thead input {
 <!-- DataTables -->
 <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js')?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.min.js')?>"></script>
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 
 
 <!-- page script -->

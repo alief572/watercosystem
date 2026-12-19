@@ -1,0 +1,134 @@
+/*
+ * Tabel DataTables -> kartu di layar HP.
+ * Pakai: beri class "tbl-cards" pada <table>, lalu muat file ini dan assets/js/mobile_cards.js.
+ * Label tiap baris diisi mobile_cards.js dari header kolom (atribut data-label).
+ */
+@media screen and (max-width: 767px) {
+
+	/* toolbar DataTables: satu kolom penuh */
+	.dt-cards .row>div {
+		width: 100%;
+		text-align: left !important;
+	}
+
+	.dt-cards .dataTables_filter label {
+		display: block;
+		width: 100%;
+		font-weight: 600;
+	}
+
+	.dt-cards .dataTables_filter input {
+		display: block;
+		width: 100% !important;
+		margin: 4px 0 0 !important;
+		box-sizing: border-box;
+	}
+
+	.dt-cards .dataTables_paginate {
+		text-align: center;
+		float: none;
+	}
+
+	.dt-cards .dataTables_info {
+		text-align: center;
+		white-space: normal;
+	}
+
+	/* tabel scrollX punya header terpisah; di mode kartu header tidak dipakai */
+	.dt-cards .dataTables_scrollHead {
+		display: none;
+	}
+
+	.dt-cards .dataTables_scrollBody {
+		overflow: visible !important;
+		height: auto !important;
+		max-height: none !important;
+		border: 0 !important;
+	}
+
+	.tbl-cards,
+	.tbl-cards tbody,
+	.tbl-cards tr,
+	.tbl-cards td {
+		display: block;
+		width: 100% !important;
+		box-sizing: border-box !important; /* dataTables.bootstrap.css memaksa content-box pada td */
+	}
+
+	.tbl-cards {
+		border: 0;
+		margin-left: 0 !important;
+	}
+
+	.tbl-cards thead {
+		display: none;
+	}
+
+	.tbl-cards tbody tr {
+		border: 1px solid #ddd;
+		border-radius: 3px;
+		margin-bottom: 12px;
+		background: #fff;
+	}
+
+	.tbl-cards tbody td {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		border: 0;
+		border-bottom: 1px solid #f0f0f0;
+		text-align: right !important;
+		word-break: break-word;
+	}
+
+	.tbl-cards tbody td::before {
+		content: attr(data-label);
+		flex: 0 0 38%;
+		text-align: left;
+		font-weight: 600;
+		color: #555;
+	}
+
+	.tbl-cards tbody td[data-label=""]::before {
+		display: none;
+	}
+
+	.tbl-cards tbody td>div {
+		text-align: right !important;
+	}
+
+	.tbl-cards tbody td:last-child {
+		border-bottom: 0;
+	}
+
+	/* kolom aksi (tombol): rata kanan dan wrap, tombol cukup besar untuk jari */
+	.tbl-cards tbody td .btn {
+		min-width: 44px;
+		min-height: 38px;
+		margin: 2px 0 2px 4px;
+	}
+
+	/* baris "No data" / "Processing" jangan diberi label */
+	.tbl-cards tbody td.dataTables_empty {
+		justify-content: center;
+	}
+
+	.tbl-cards tbody td.dataTables_empty::before {
+		display: none;
+	}
+
+	/* tombol di header box (Excel, link e-faktur, dst) turun ke baris sendiri */
+	.box-header .box-tools.pull-right {
+		float: none !important;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 8px;
+		position: static;
+	}
+
+	.box-header .box-tools.pull-right .btn {
+		flex: 1 1 auto;
+		min-height: 38px;
+	}
+}

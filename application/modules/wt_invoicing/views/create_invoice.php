@@ -213,7 +213,7 @@
 		                
                     
 					    <div class="box-body">
-						<table id="example1" class="table table-bordered table-striped">
+						<div class="table-responsive"><table id="example1" class="table table-bordered table-striped">
 									<thead>
 										<tr class='bg-blue'>
 											<th width='3%'>No</th>
@@ -398,7 +398,7 @@
 										</tr>
 									   										
 									</tfoot>
-								</table>
+								</table></div>
 						    </div>
 					    </div>
 				    

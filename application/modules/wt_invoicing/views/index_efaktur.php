@@ -47,7 +47,7 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 		</div>
 
 		<div class="table-responsive">
-			<table id="table_efaktur" class="table table-bordered table-striped table-hover table-efaktur" width="100%">
+			<table id="table_efaktur" class="table table-bordered table-striped table-hover table-efaktur tbl-cards" width="100%">
 				<thead>
 					<tr class="bg-blue">
 						<th width="4%"><input type="checkbox" id="check_page_all"></th>
@@ -71,6 +71,8 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 <!-- DataTables & SweetAlert -->
 <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 <script src="<?= base_url('assets/plugins/sweetalert/sweetalert.min.js') ?>"></script>
 
 <script type="text/javascript">

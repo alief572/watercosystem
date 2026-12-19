@@ -22,7 +22,7 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 	<!-- /.box-header -->
 	<!-- /.box-header -->
 	<div class="box-body">
-		<table id="tbl_jurnal_invoicing" class="table table-bordered table-striped" width="100%">
+		<table id="tbl_jurnal_invoicing" class="table table-bordered table-striped tbl-cards" width="100%">
 			<thead>
 				<tr>
 					<th>#</th>
@@ -108,6 +108,8 @@ $ENABLE_DELETE  = has_permission('Invoicing.Delete');
 <!-- DataTables -->
 <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 
 <!-- page script -->
 <script type="text/javascript">
