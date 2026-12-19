@@ -20,7 +20,7 @@ width: 85%;
 
 <div class="box">
 		<div class="box-body">
-		<table id="tbl_jurnal_bum" class="table table-bordered table-striped" width="100%">
+		<table id="tbl_jurnal_bum" class="table table-bordered table-striped tbl-cards" width="100%">
 		<thead>
 					<tr class='bg-blue'>
 						<th class="text-center" width='4%'>No</th>
@@ -104,6 +104,8 @@ width: 85%;
 <!-- /.modal -->
 
 <!-- DataTables -->
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js')?>"></script>
 <script src="<?= base_url('assets/plugins/datatables/dataTables.bootstrap.min.js')?>"></script>
 

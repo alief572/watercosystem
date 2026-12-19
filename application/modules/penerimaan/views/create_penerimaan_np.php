@@ -152,7 +152,7 @@ $alamat_cust = !empty($inv->id_customer) ? $this->db->query("SELECT * FROM maste
 		</div>-->
 	</div>
     <div class="box-body">
-            <table class="table table-bordered" width="100%" id="tabel-detail-mutasi">
+            <div class="table-responsive"><table class="table table-bordered" width="100%" id="tabel-detail-mutasi">
 				<thead>
 					<tr class="bg-blue">
 					    <th class="text-center">Code</th>
@@ -167,7 +167,7 @@ $alamat_cust = !empty($inv->id_customer) ? $this->db->query("SELECT * FROM maste
 				</thead>
 				<tbody id="list_item_mutasi">
 				</tbody>
-            </table>
+            </table></div>
     </div>
 </div>
 
@@ -273,7 +273,7 @@ $alamat_cust = !empty($inv->id_customer) ? $this->db->query("SELECT * FROM maste
         <h4 class="modal-title" id="myModalLabel"><span class="fa fa-file-pdf-o"></span>&nbsp;Data Invoice</h4>
       </div>
       <div class="modal-body" id="MyModalBodyStok" style="background: #FFF !important;color:#000 !important;">
-          <table class="table table-bordered" width="100%" id="list_item_stok">
+          <div class="table-responsive"><table class="table table-bordered" width="100%" id="list_item_stok">
               <thead>
                   <tr>
                       <th width="30%">No Invoice</th>
@@ -308,7 +308,7 @@ $alamat_cust = !empty($inv->id_customer) ? $this->db->query("SELECT * FROM maste
 					  }
 				  ?>
               </tbody>
-          </table>
+          </table></div>
        </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">
@@ -326,7 +326,7 @@ $alamat_cust = !empty($inv->id_customer) ? $this->db->query("SELECT * FROM maste
         <h4 class="modal-title" id="myModalLabel"><span class="fa fa-file-pdf-o"></span>&nbsp;Data Deposit</h4>
       </div>
       <div class="modal-body" id="MyModalBodyUnlocated" style="background: #FFF !important;color:#000 !important;">
-          <table class="table table-bordered" width="100%" id="list_item_unlocated">
+          <div class="table-responsive"><table class="table table-bordered" width="100%" id="list_item_unlocated">
               <thead>
                   <tr>
                      <th class="text-center">Tanggal</th>
@@ -361,7 +361,7 @@ $alamat_cust = !empty($inv->id_customer) ? $this->db->query("SELECT * FROM maste
 					  }
 				  ?>
               </tbody>
-          </table>
+          </table></div>
        </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">

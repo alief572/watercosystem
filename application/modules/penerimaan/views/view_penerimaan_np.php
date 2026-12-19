@@ -115,7 +115,7 @@ $bank = $this->db->query("SELECT nama FROM " . DBACC . ".coa_master WHERE no_per
 					</div>
 
 					<div class="box-body">
-						<table class="table table-bordered" width="100%">
+						<div class="table-responsive"><table class="table table-bordered" width="100%">
 							<thead>
 								<tr class="bg-blue">
 									<th class="text-center">No Invoice</th>
@@ -136,7 +136,7 @@ $bank = $this->db->query("SELECT nama FROM " . DBACC . ".coa_master WHERE no_per
 									</tr>
 								<?php endforeach; ?>
 							</tbody>
-						</table>
+						</table></div>
 					</div>
 				</div>
 			</div>

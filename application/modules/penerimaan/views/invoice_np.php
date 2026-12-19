@@ -1,7 +1,7 @@
 <div class="box box-primary">
 	<div class="box-body">
 		<div class="form-group row">
-			<table class="table table-bordered" width="100%" id="tbl_invoice_np_modal">
+			<div class="table-responsive"><table class="table table-bordered" width="100%" id="tbl_invoice_np_modal">
 				<thead>
 					<tr>
 						<th width="30%">Code</th>
@@ -13,7 +13,7 @@
 					</tr>
 				</thead>
 				<tbody></tbody>
-			</table>
+			</table></div>
 		</div>
 	</div>
 </div>

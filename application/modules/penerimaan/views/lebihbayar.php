@@ -2,7 +2,7 @@
     <div class="box-body">
 		<form id="data-form" method="post">
 		<div class="form-group row" >
-			<table class="table table-bordered" width="100%" id="list_item_lebihbayar">
+			<div class="table-responsive"><table class="table table-bordered" width="100%" id="list_item_lebihbayar">
               <thead>
                   <tr>
                      <th class="text-center">Tanggal</th>
@@ -41,7 +41,7 @@
 					  }				  
 				  ?>
               </tbody>
-          </table>
+          </table></div>
 		</div>
 			</div>
 				 </div>

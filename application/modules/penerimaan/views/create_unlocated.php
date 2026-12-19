@@ -56,7 +56,7 @@
 	</div>
     <div class="box-body">
         <form id="form-detail-mutasi3" method="post">
-            <table class="table table-bordered" width="100%" id="tabel-detail-mutasi2">
+            <div class="table-responsive"><table class="table table-bordered" width="100%" id="tabel-detail-mutasi2">
 				<thead>
 					<tr class="bg-blue">
 						<th class="text-center">Keterangan</th>
@@ -66,7 +66,7 @@
 				</thead>
 				<tbody id="list_item_mutasi2">				
 				</tbody>
-            </table>
+            </table></div>
         </form>
     </div>
 </div>

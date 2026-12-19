@@ -19,7 +19,7 @@
 				</button>-->
 		</div>
 		<div class="box-body">
-			<table class="table table-bordered table-striped" id="tbl_penerimaan_np" width="100%">
+			<table class="table table-bordered table-striped tbl-cards" id="tbl_penerimaan_np" width="100%">
 				<thead>
 					<tr class='bg-blue'>
 						<th class="text-center" width='4%'>No</th>
@@ -68,7 +68,7 @@
         <h4 class="modal-title" id="myModalLabel"><span class="fa fa-file-pdf-o"></span>&nbsp;Data Unlocated</h4>
       </div>
       <div class="modal-body" id="MyModalBodyUnlocated" style="background: #FFF !important;color:#000 !important;">
-          <table class="table table-bordered" width="100%" id="list_item_unlocated">
+          <div class="table-responsive"><table class="table table-bordered" width="100%" id="list_item_unlocated">
               <thead>
                   <tr>
                      <th class="text-center">Tanggal</th>
@@ -95,7 +95,7 @@
 					  }				  
 				  ?>
               </tbody>
-          </table>
+          </table></div>
        </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">
@@ -105,6 +105,8 @@
   </div>
 </div>
 </form>
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 <script>
 	$(document).ready(function(){
 		$('#spinnerx').hide();

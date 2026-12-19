@@ -34,6 +34,45 @@
 		white-space: normal;
 	}
 
+	/* DataTables 2.x (dipakai penerimaan/list_payment dari CDN) punya nama kelas wrapper berbeda */
+	.dt-cards .dt-layout-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+	}
+
+	.dt-cards .dt-layout-cell,
+	.dt-cards .dt-layout-cell.dt-end {
+		width: 100%;
+		text-align: left;
+	}
+
+	.dt-cards .dt-search {
+		display: block;
+	}
+
+	.dt-cards .dt-search label {
+		display: block;
+		font-weight: 600;
+	}
+
+	.dt-cards .dt-search input {
+		display: block;
+		width: 100%;
+		margin: 4px 0 0;
+		box-sizing: border-box;
+	}
+
+	.dt-cards .dt-paging,
+	.dt-cards .dt-info {
+		text-align: center;
+		white-space: normal;
+	}
+
+	.dt-cards .dt-scroll-head {
+		display: none;
+	}
+
 	/* tabel scrollX punya header terpisah; di mode kartu header tidak dipakai */
 	.dt-cards .dataTables_scrollHead {
 		display: none;

@@ -15,7 +15,7 @@
 		<!-- /.box-header -->
 		
 		<div class="box-body">
-			<table class="table table-bordered table-striped" id="my-grid" width='100%'>
+			<table class="table table-bordered table-striped tbl-cards" id="my-grid" width='100%'>
 				<thead>
 					<tr class='bg-blue'>
 						<th class="text-center" width='4%'>No</th>
@@ -60,6 +60,8 @@
 </form>
 
 
+<link rel="stylesheet" href="<?= base_url('assets/css/mobile_cards.css') ?>">
+<script src="<?= base_url('assets/js/mobile_cards.js') ?>"></script>
 <script>
 	$(document).ready(function(){
 		$('#spinnerx').hide();

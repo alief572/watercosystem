@@ -246,7 +246,7 @@ $nmbank = $this->db->query("SELECT nama FROM gl_waterco.coa_master WHERE no_perk
 					
 					<div class="box-body">
 						<form id="form-detail-mutasi" method="post">
-							<table class="table table-bordered" width="100%" id="tabel-detail-mutasi">
+							<div class="table-responsive"><table class="table table-bordered" width="100%" id="tabel-detail-mutasi">
 								<thead>
 									<tr class="bg-blue">
 										<th class="text-center">No Invoice</th>
@@ -293,7 +293,7 @@ $nmbank = $this->db->query("SELECT nama FROM gl_waterco.coa_master WHERE no_perk
 								
 								?>
 								
-							</table>
+							</table></div>
 						</form>
 					</div>
 					
