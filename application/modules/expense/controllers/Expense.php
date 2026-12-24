@@ -606,7 +606,10 @@ class Expense extends Admin_Controller
 		// Validasi sebelum transaksi: cabang edit menghapus detail lalu menyimpan ulang.
 		try {
 			foreach ((array)$detail_id as $keys => $val) {
-				if (($qty[$keys] ?? 0) > 0) $deskripsi[$keys] = $this->Expense_model->approvalDescription($deskripsi[$keys] ?? '');
+				if (($qty[$keys] ?? 0) <= 0) continue;
+				if (($tanggal[$keys] ?? '') === '') throw new DomainException('Tanggal item wajib diisi.');
+				$this->Expense_model->approvalDate($tanggal[$keys]);
+				$deskripsi[$keys] = $this->Expense_model->approvalDescription($deskripsi[$keys] ?? '');
 			}
 		} catch (DomainException $e) {
 			echo json_encode(array('save'=>false,'id'=>$id,'pesan'=>$e->getMessage()));

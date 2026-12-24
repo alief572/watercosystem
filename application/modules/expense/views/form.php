@@ -179,7 +179,7 @@ if(!isset($data->departement)){
 							echo '<input type="hidden" name="coa[]" id="coa'.$idd.'" value="'.html_escape($record->coa).'">';
 						}
 						?>
-						<input type="date" class="form-control input-sm" name="tanggal[]" id="tanggal<?=$idd;?>" value="<?= html_escape($record->tanggal) ?>" <?=$tekskasbon?> ></td>
+						<input type="date" class="form-control input-sm" name="tanggal[]" id="tanggal<?=$idd;?>" required value="<?= html_escape($record->tanggal) ?>" <?=$tekskasbon?> ></td>
 						<td data-header="Barang / Jasa & Keterangan"><input type="text" class="form-control input-sm" name="deskripsi[]" id="deskripsi_<?=$idd;?>" maxlength="255" required value="<?= html_escape($record->deskripsi) ?>" <?=$tekskasbon?> style="width:100px;">
 						<input type="text" class="form-control input-sm" name="keterangan[]" id="keterangan_<?=$idd;?>" value="<?= html_escape($record->keterangan) ?>"></td>
 						<td data-header="Qty"><input type="text" class="form-control divide input-sm" name="qty[]" id="qty_<?=$idd;?>" value="<?= html_escape($record->qty) ?>" onblur="cektotal(<?=$idd;?>)" <?=$tekskasbon?> size="15" style="width:60px;"></td>
@@ -549,7 +549,7 @@ foreach($data_budget as $keys=>$val){
 			Rows	+= 		"<input type='hidden' name='filename[]' id='filename_"+nomor+"' value=''></td>";
 			Rows	+= 		"<td data-header='Jenis & Tanggal'>";			
 			Rows	+= 		"<select name='coa[]' id='coa_"+nomor+"' required='required' class='form-control select2' style='width:300px'>"+expenseBudgetOptions+"</select>";
-			Rows	+=			"<input type='date' class='form-control input-sm' placeholder='Tanggal' name='tanggal[]' id='tanggal_"+nomor+"' />";
+			Rows	+=			"<input type='date' class='form-control input-sm' placeholder='Tanggal' required name='tanggal[]' id='tanggal_"+nomor+"' />";
 			Rows	+= 		"</td>";
 			Rows	+= 		"<td data-header='Barang / Jasa & Keterangan'>";
 			Rows	+=			"<input type='text' class='form-control input-sm' placeholder='Barang/Jasa' maxlength='255' required name='deskripsi[]' id='deskripsi_"+nomor+"' style='width:100px;' />";
