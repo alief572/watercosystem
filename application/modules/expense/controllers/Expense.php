@@ -309,34 +309,14 @@ class Expense extends Admin_Controller
 	}
 	
 	// edit
-	public function edit2($id){
-		$data = $this->Expense_model->GetDataHeader($id);
-		$data_detail	= $this->Expense_model->GetDataDetail($data->no_doc);
-		$data_budget = $this->All_model->GetComboBudget('','EXPENSE',date('Y'));
-		$data_pc = $this->All_model->GetPettyCashCombo();	
-		$data_approval = $this->All_model->GetOneTable('user_emp','','nama_karyawan');     
+	public function edit2($id) { $this->approvalForm($id, 'edit'); }
 
-        $data_coa = $this->All_model->GetCoaCombo('5'," a.no_perkiraan like '1101%'");
-		$combo_coa_pph=$this->All_model->Getcomboparamcoa('pph_pembelian');
-		
-		
-        $this->template->set('data_coa', $data_coa);	
-		$this->template->set('combo_coa_pph', $combo_coa_pph);			
-        $this->template->set('data_approval', $data_approval);	
-        $this->template->set('data_pc', $data_pc);
-        $this->template->set('data_budget', $data_budget);
-        $this->template->set('data_detail', $data_detail);
-        $this->template->set('status', $this->status);
-        $this->template->set('data', $data);
-        $this->template->set('stsview', '');
-		$this->template->set('edit', '1');
-		$this->template->page_icon('fa fa-list');
-        $this->template->render('form');
-	}
 
 
 	// view
-	public function view($id){
+	public function view($id, $context = ''){
+		if ($context === 'approval') { $this->approvalForm($id, 'view'); return; }
+		if ($context !== '') { show_error('Halaman tidak ditemukan.',404); return; }
 		$data = $this->Expense_model->GetDataHeader($id);
 		$data_detail	= $this->Expense_model->GetDataDetail($data->no_doc);
 		$data_budget = $this->All_model->GetComboBudget('','EXPENSE',date('Y'));
@@ -422,7 +402,7 @@ class Expense extends Admin_Controller
 	/**
 	 * $filter: filter model; $perm: awalan izin (View/Manage/Delete); $withJumlah: kolom Jumlah ada.
 	 * Tombol mengikuti view lama: Print+View (izin View), Edit/Hapus untuk status 0/9 (Manage/Delete);
-	 * Approval: View+Edit (izin View) dan Approve untuk status 0 (izin Manage).
+	 * Approval: View memakai izin View; Edit/Approve memakai Manage untuk dokumen belum diproses.
 	 */
 	private function expenseListData($filter, $perm, $withJumlah)
 	{
@@ -445,11 +425,11 @@ class Expense extends Admin_Controller
 				$action = '';
 				if ($filter === 'approval') {
 					if ($canView) {
-						$action .= '<a class="btn btn-warning btn-sm view" href="javascript:void(0)" title="View" onclick="data_view(\'' . $id . '\')"><i class="fa fa-eye"></i></a> '
-							. '<a class="btn btn-primary btn-sm edit" href="javascript:void(0)" title="Edit" onclick="data_edit(\'' . $id . '\')"><i class="fa fa-edit"></i></a> ';
+						$action .= '<a class="btn btn-warning btn-sm" data-expense-open href="' . html_escape(base_url('expense/view/' . $id . '/approval')) . '" title="View"><i class="fa fa-eye"></i></a> ';
 					}
-					if ($canManage && $st === 0) {
-						$action .= '<a class="btn btn-success btn-sm approve" href="javascript:void(0)" title="Approve" onclick="data_approve(\'' . $id . '\')"><i class="fa fa-check-square-o"></i></a>';
+					if ($canManage && $st === 0 && $row->approval_pending) {
+						$action .= '<a class="btn btn-primary btn-sm" data-expense-open href="' . html_escape(base_url('expense/edit2/' . $id)) . '" title="Edit"><i class="fa fa-edit"></i></a> ';
+						$action .= '<a class="btn btn-success btn-sm" data-expense-open href="' . html_escape(base_url('expense/approval/' . $id)) . '" title="Approve"><i class="fa fa-check-square-o"></i></a>';
 					}
 				} else {
 					if ($canView) {
@@ -483,59 +463,86 @@ class Expense extends Admin_Controller
 		$this->output->set_content_type('application/json');
 		echo json_encode($reply);
 	}
-	public function approval($id){
-		$data = $this->Expense_model->GetDataHeader($id);
-		$data_detail = $this->Expense_model->GetDataDetail($data->no_doc);
-		$data_budget = $this->All_model->GetComboBudget('','EXPENSE',date('Y'));
-		$data_approval = $this->All_model->GetOneTable('user_emp','','nama_karyawan');    
-		$data_coa = $this->All_model->GetCoaCombo('5'," a.no_perkiraan like '1101%'");
-		$combo_coa_pph=$this->All_model->Getcomboparamcoa('pph_pembelian');
-		
-		
-        $this->template->set('data_coa', $data_coa);	
-		$this->template->set('combo_coa_pph', $combo_coa_pph);
-        $this->template->set('data_approval', $data_approval);
-        $this->template->set('data_budget', $data_budget);
-        $this->template->set('data_detail', $data_detail);
-        $this->template->set('status', $this->status);
-        $this->template->set('data', $data);
-        $this->template->set('stsview', 'approval');
-		$this->template->page_icon('fa fa-list');
-		if($data->pettycash!=""){
-			$data_budget = $this->All_model->GetPettyCashComboCoa($data->pettycash);
-			$data_pc = $this->All_model->GetOneTable('ms_petty_cash','','nama');
-			$this->template->set('data_pc', $data_pc);
-			$this->template->set('data_budget', $data_budget);
-			$this->template->set('edit', '0');
-			$this->template->render('form_pc');
-		}else{
-			$this->template->set('edit', '0');
-			$this->template->render('form');
-		}
+	public function approval($id) { $this->approvalForm($id, 'approval'); }
+	public function approve($id = '') { $this->approvalMutation('approve', $id); }
+
+	private function approvalForm($id, $mode) {
+		$this->auth->restrict($mode === 'edit' ? 'Expense_Approval.Manage' : 'Expense_Approval.View');
+		$debug = $this->db->db_debug; $this->db->db_debug = false;
+		try {
+			list($header,$details,$version) = $this->Expense_model->approvalState($id);
+			if ($mode !== 'view') $this->Expense_model->approvalPending($header,$details);
+			$budgets = $this->All_model->GetComboBudget('','EXPENSE',date('Y'));
+			$petty = $mode !== 'edit' && $header->pettycash !== null && $header->pettycash !== '';
+			if ($petty) $budgets = $this->All_model->GetPettyCashComboCoa($header->pettycash);
+			foreach (array('data'=>$header,'data_detail'=>$details,'status'=>$this->status,'edit'=>$mode === 'edit' ? '1' : '0',
+				'stsview'=>$mode === 'edit' ? '' : $mode,'approval_context'=>true,'approval_version'=>$version,
+				'data_budget'=>$budgets,'data_pc'=>$this->All_model->GetPettyCashCombo(),
+				'data_approval'=>$this->All_model->GetOneTable('user_emp','','nama_karyawan'),
+				'data_coa'=>$this->All_model->GetCoaCombo('5'," a.no_perkiraan like '1101%'"),
+				'combo_coa_pph'=>$this->All_model->Getcomboparamcoa('pph_pembelian')) as $key=>$value) $this->template->set($key,$value);
+			$this->template->render($petty ? 'form_pc' : 'form');
+		} catch (DomainException $e) { show_error(html_escape($e->getMessage()),404); }
+		catch (Throwable $e) { log_message('error','Expense approval form: ' . $e->getMessage()); show_error('Form expense tidak dapat dimuat.',500); }
+		finally { $this->db->db_debug = $debug; }
 	}
-	// approve
-	public function approve($id=''){
-		$result=false;
-        if($id!="") {
-			$data = array(
-						array(
-							'id'=>$id,
-							'status'=>1,
-							'st_reject'=>"",
-							'approved_by'=> $this->auth->user_name(),
-							'approved_on'=>date("Y-m-d h:i:s")
-						)
-					);
-			$result = $this->Expense_model->update_batch($data,'id');
-			$keterangan     = "SUKSES, Approve data ".$id;
-			$status         = 1; $nm_hak_akses   = $this->managePermission; $kode_universal = $id; $jumlah = 1;
-			$sql            = $this->db->last_query();
-			simpan_aktifitas($nm_hak_akses, $kode_universal, $keterangan, $jumlah, $sql, $status);
-        }
-        $param = array(
-                'save' => $result, 'id'=>$id
-                );
-        echo json_encode($param);
+
+	private function approvalMutation($action, $id) {
+		$this->auth->restrict('Expense_Approval.Manage');
+		$model = $this->Expense_model; $debug = $this->db->db_debug; $this->db->db_debug = false;
+		$reply = array('save'=>false,'id'=>is_scalar($id) ? $id : '');
+		$transaction = false; $files = array(); $number = ''; $lastSql = '';
+		try {
+			if ($this->input->method() !== 'post') throw new DomainException('Gunakan metode POST.');
+			$post = $this->input->post();
+			if (!is_array($post)) throw new DomainException('Data tidak valid.');
+			$model->approvalField($this->auth->user_name(),'Sesi pengguna',50);
+			if (!$this->db->trans_begin()) throw new RuntimeException('Cannot begin expense approval transaction');
+			$transaction = true;
+			list($header,$details,$version) = $model->approvalState($id,true);
+			$number = $header->no_doc;
+			$model->approvalPending($header,$details);
+			$postedVersion = $model->approvalField($post['approval_version'] ?? '', 'Versi form',64);
+			if (!hash_equals($version,$postedVersion)) throw new DomainException('Dokumen berubah. Buka ulang form.');
+			if ($action === 'edit') $this->approvalEdit($post,$header,$details,$files);
+			else {
+				if ($action === 'approve' && !$details) throw new DomainException('Dokumen tidak memiliki detail.');
+				if ($action === 'approve') foreach ($details as $row) {
+					$model->approvalDescription($row->deskripsi);
+					$model->approvalDate($row->tanggal);
+					if ($model->approvalNumber($row->qty,'Qty',9999999999) === 0) throw new DomainException('Detail harus memiliki Qty positif.');
+					foreach (array('harga','expense','kasbon','total_harga') as $field) $model->approvalNumber($row->$field,$field);
+				}
+				$data = array('status'=>$action === 'approve' ? 1 : 9,
+					'st_reject'=>$action === 'approve' ? '' : $model->approvalField($post['reason'] ?? '','Alasan penolakan',100),
+					'approved_by'=>$this->auth->user_name(),'approved_on'=>date('Y-m-d H:i:s'));
+				if (!$this->db->where('id',$header->id)->where('status',0)->update('tr_expense',$data) || $this->db->affected_rows() !== 1) throw new RuntimeException('Cannot update expense approval');
+			}
+			$lastSql = $this->db->last_query();
+			if (!$this->db->trans_status() || !$this->db->trans_commit()) throw new RuntimeException('Cannot commit expense approval');
+			$transaction = false; $reply['save'] = true; $reply['id'] = $header->id;
+		} catch (Throwable $e) {
+			log_message('error','Expense ' . $action . ': ' . $e->getMessage());
+			$reply['pesan'] = $e instanceof DomainException ? $e->getMessage() : 'Proses gagal. Silakan coba lagi.';
+		} finally {
+			try {
+				if ($transaction) {
+					if ($this->db->trans_rollback()) foreach ($files as $file) {
+						if (is_file($file) && !@unlink($file)) log_message('error','Cannot remove failed expense upload');
+					}
+					else log_message('error','Expense rollback failed; uploads retained');
+				}
+			} catch (Throwable $e) { log_message('error','Expense rollback: ' . $e->getMessage()); }
+			finally { $this->db->db_debug = $debug; }
+		}
+		try { simpan_aktifitas('Expense_Approval.Manage',$number,($reply['save'] ? 'SUKSES' : 'GAGAL') . ', ' . $action . ' expense',1,$lastSql,$reply['save'] ? 1 : 0); }
+		catch (Throwable $e) { log_message('error','Expense approval audit: ' . $e->getMessage()); }
+		$this->approvalReply($reply);
+	}
+
+	private function approvalReply($data) {
+		$this->output->set_content_type('application/json');
+		echo json_encode($data);
 	}
 
 	// save
@@ -595,6 +602,16 @@ class Expense extends Admin_Controller
 		
 		$bank_nama		= $this->input->post("bank_nama");
         $note    		= $this->input->post("note");
+
+		// Validasi sebelum transaksi: cabang edit menghapus detail lalu menyimpan ulang.
+		try {
+			foreach ((array)$detail_id as $keys => $val) {
+				if (($qty[$keys] ?? 0) > 0) $deskripsi[$keys] = $this->Expense_model->approvalDescription($deskripsi[$keys] ?? '');
+			}
+		} catch (DomainException $e) {
+			echo json_encode(array('save'=>false,'id'=>$id,'pesan'=>$e->getMessage()));
+			return;
+		}
 
 		$this->db->trans_begin();
         if($id!="") {
@@ -763,130 +780,98 @@ class Expense extends Admin_Controller
 	
 	
 	// save
-	public function save_edit(){	
+	public function save_edit() { $this->approvalMutation('edit', $this->input->post('id')); }
 
-        $post = $this->input->post();
-
-        // print_r($post);
-		// exit;		
-		
-		$id             = $this->input->post("id");
-		$tgl_doc  		= $this->input->post("tgl_doc");
-        $no_doc		    = $this->input->post("no_doc");
-        $departement	= $this->input->post("departement");
-        $nama			= $this->input->post("nama");
-        $informasi		= $this->input->post("informasi");		
-        $bank_id		= $this->input->post("bank_id");
-        $accnumber		= $this->input->post("accnumber");
-        $accname		= $this->input->post("accname");	
-        $coa			= $this->input->post("coa");
-        $detail_id		= $this->input->post("detail_id");
-        $deskripsi		= $this->input->post("deskripsi");
-        $spesifikasi	= $this->input->post("spesifikasi");
-        $qty			= $this->input->post("qty");
-        $harga			= $this->input->post("harga");
-        $kasbon			= $this->input->post("kasbon");
-        $expense		= $this->input->post("expense");
-        $tanggal		= $this->input->post("tanggal");
-        $keterangan		= $this->input->post("keterangan");
-        $filename		= $this->input->post("filename");
-        $id_kasbon		= $this->input->post("id_kasbon");
-        $grand_total		= $this->input->post("grand_total");
-		$created_on		= $this->input->post("created_on");
-		$created_by		= $this->input->post("created_by");
-		
-		$add_ppn_nilai	= $this->input->post("add_ppn_nilai");
-        $add_ppn_coa	= '1108-01-01';
-        $add_pph_nilai	= $this->input->post("add_pph_nilai");
-        $add_pph_coa	= $this->input->post("add_pph_coa");
-		$note    		= $this->input->post("note");
-
-		$this->db->trans_begin();
-			
-		
-		    $data = array(
-						'jumlah'=>$grand_total,
-						'informasi'=>$informasi,
-						'modified_by'=> $this->auth->user_name(),
-						'modified_on'=>date("Y-m-d h:i:s"),
-						'add_ppn_nilai'=>$add_ppn_nilai,
-						'add_ppn_coa'=>$add_ppn_coa,
-						'add_pph_nilai'=>$add_pph_nilai,
-						'add_pph_coa'=>$add_pph_coa,
-						'note'=>$note
-					);
-			$result = $this->All_model->dataUpdate(DBERP.'.tr_expense',$data,array('id'=>$id));
-
-      
-			
-			$this->All_model->dataDelete(DBERP.'.tr_expense_detail',array('no_doc'=>$no_doc));
-			if(!empty($detail_id)){
-				foreach ($detail_id as $keys => $val){
-					$no_doc = $no_doc;
-					if($qty[$keys]>0) {
-						$config['upload_path'] = './assets/expense/';
-						$config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|doc|docx|jfif';
-						$config['remove_spaces'] = TRUE;
-						$config['encrypt_name'] = TRUE;
-						$filenames=$filename[$keys];
-						if(!empty($_FILES['doc_file_'.$val]['name'])){
-							$_FILES['file']['name'] = $_FILES['doc_file_'.$val]['name'];
-							$_FILES['file']['type'] = $_FILES['doc_file_'.$val]['type'];
-							$_FILES['file']['tmp_name'] = $_FILES['doc_file_'.$val]['tmp_name'];
-							$_FILES['file']['error'] = $_FILES['doc_file_'.$val]['error'];
-							$_FILES['file']['size'] = $_FILES['doc_file_'.$val]['size'];
-							$this->load->library('upload',$config);
-							$this->upload->initialize($config);
-							if($this->upload->do_upload('file')){
-								$uploadData = $this->upload->data();
-								$filenames = $uploadData['file_name'];
-							}
-						}
-						$data_detail =  array(
-								'no_doc'=>$no_doc,
-								'deskripsi'=>$deskripsi[$keys],
-								'qty'=>$qty[$keys],
-								'harga'=>$harga[$keys],
-								'total_harga'=>($qty[$keys]*$harga[$keys]),
-								'kasbon'=>$kasbon[$keys],
-								'expense'=>$expense[$keys],
-								'tanggal'=>$tanggal[$keys],
-								'keterangan'=>$keterangan[$keys],
-								'coa'=>$coa[$keys],
-								'doc_file'=>$filenames,
-								'id_kasbon'=>$id_kasbon[$keys],
-								'created_by'=> $created_by[$keys],
-								'created_on'=> $created_on[$keys],
-								'modified_by'=> $this->auth->user_name(),
-								'modified_on'=>date("Y-m-d h:i:s")
-							);
-						$id2 = $this->All_model->dataSave(DBERP.'.tr_expense_detail',$data_detail);
-					}
-				}
-			}
-			$keterangan     = "SUKSES, Edit data ".$id;
-			$status         = 1; $nm_hak_akses   = ""; $kode_universal = $id; $jumlah = 1;
-			$sql            = $this->db->last_query();
-			
-			if(is_numeric($id2)) {
-                $result	= TRUE;
-            } else {
-                $result = FALSE;
-            }
-			
-			if ($this->db->trans_status() === FALSE) {
-				$this->db->trans_rollback();
+	private function approvalEdit($post, $header, $details, &$files) {
+		$model = $this->Expense_model;
+		if ($model->approvalField($post['no_doc'] ?? '', 'Nomor dokumen',50) !== $header->no_doc) throw new DomainException('Identitas dokumen berubah.');
+		$keys = array('record_id','detail_id','id_kasbon','deskripsi','qty','harga','tanggal','keterangan','coa');
+		$size = isset($post['record_id']) && is_array($post['record_id']) ? count($post['record_id']) : 0;
+		if (!$size) throw new DomainException('Minimal satu detail wajib diisi. Buka ulang form jika kedaluwarsa.');
+		foreach ($keys as $key) if (!isset($post[$key]) || !is_array($post[$key]) || !array_is_list($post[$key]) || count($post[$key]) !== $size) throw new DomainException('Susunan detail tidak valid.');
+		$old = array(); foreach ($details as $row) $old[(string)$row->id] = $row;
+		$seen = array(); $tokens = array(); $rows = array(); $expense = 0; $kasbon = 0;
+		$budgets = $this->All_model->GetComboBudget('','EXPENSE',date('Y'));
+		foreach ($post['record_id'] as $i=>$value) {
+			$id = $model->approvalField($value,'ID detail',20,false);
+			$line = $model->approvalField($post['detail_id'][$i],'ID baris',20);
+			if (!ctype_digit($line) || (int)$line < 1 || isset($tokens[$line])) throw new DomainException('ID baris tidak valid atau duplikat.');
+			$tokens[$line] = true;
+			if ($id !== '' && (!isset($old[$id]) || isset($seen[$id]))) throw new DomainException('ID detail asing atau duplikat.');
+			$seen[$id] = true; $source = $id !== '' ? $old[$id] : null;
+			$link = $model->approvalField($post['id_kasbon'][$i],'Relasi kasbon',45,false);
+			if ($link !== (string)($source->id_kasbon ?? '')) throw new DomainException('Relasi kasbon tidak boleh berubah.');
+			$qty = $model->approvalNumber($post['qty'][$i],'Qty',9999999999);
+			if ($qty === 0) continue;
+			$price = $model->approvalNumber($post['harga'][$i],'Harga');
+			$data = array('deskripsi'=>$model->approvalDescription($post['deskripsi'][$i]),
+				'qty'=>$qty,'harga'=>$price,'tanggal'=>$model->approvalDate($post['tanggal'][$i]),
+				'keterangan'=>$model->approvalField($post['keterangan'][$i],'Keterangan',2000,false),
+				'coa'=>$model->approvalField($post['coa'][$i],'COA',50));
+			if ($link !== '') {
+				foreach (array('deskripsi','qty','harga','tanggal','coa') as $key) if ((string)$data[$key] !== (string)$source->$key) throw new DomainException('Data kasbon tidak boleh berubah.');
+				$data['kasbon'] = $model->approvalNumber($source->kasbon,'Kasbon');
+				$data['expense'] = $model->approvalNumber($source->expense,'Expense');
+				$data['total_harga'] = $model->approvalNumber($source->total_harga,'Total');
 			} else {
-				$this->db->trans_commit();
+				if ($data['coa'] === '0' || ((!$source || $data['coa'] !== $source->coa) && (!is_array($budgets) || !array_key_exists($data['coa'],$budgets)))) throw new DomainException('COA tidak tersedia pada budget expense.');
+				$product = $qty * $price;
+				if (!is_int($product) || $product > 9007199254740991) throw new DomainException('Total detail melewati batas perhitungan aman.');
+				$data['kasbon'] = 0; $data['expense'] = $product; $data['total_harga'] = $product;
 			}
-			
-			 $param = array(
-                'save' => $result, 'id'=>$id
-                );
-             echo json_encode($param);
-			
+			$expense += $data['expense']; $kasbon += $data['kasbon'];
+			if (!is_int($expense) || !is_int($kasbon) || max($expense,$kasbon) > 9007199254740991) throw new DomainException('Total melewati batas perhitungan aman.');
+			$rows[] = array('id'=>$id,'line'=>$line,'data'=>$data);
+		}
+		if (!$rows) throw new DomainException('Minimal satu detail dengan Qty positif wajib diisi.');
+		$ppn = $model->approvalNumber($post['add_ppn_nilai'] ?? '0','PPN',90071992547409,2);
+		$pph = $model->approvalNumber($post['add_pph_nilai'] ?? '0','PPh',90071992547409,2);
+		$coaPph = $model->approvalField($post['add_pph_coa'] ?? '','COA PPh',50,false);
+		if ($pph == 0 && $coaPph === '0') $coaPph = '';
+		$taxCoas = $this->All_model->Getcomboparamcoa('pph_pembelian');
+		if (($pph > 0 || $coaPph !== '') && (!is_array($taxCoas) || !isset($taxCoas[$coaPph]) || $coaPph === '0')) throw new DomainException('COA PPh tidak valid.');
+		$total = round($expense + $ppn - $pph - $kasbon,2);
+		if (!is_finite($total) || abs($total) > 90071992547409) throw new DomainException('Total melewati batas perhitungan aman.');
+		$data = array('jumlah'=>$total,'informasi'=>$model->approvalField($post['informasi'] ?? '','Paid To',250),
+			'note'=>$model->approvalField($post['note'] ?? '','Note',255,false),'add_ppn_nilai'=>$ppn,'add_ppn_coa'=>'1108-01-01',
+			'add_pph_nilai'=>$pph,'add_pph_coa'=>$coaPph,'modified_by'=>$this->auth->user_name(),'modified_on'=>date('Y-m-d H:i:s'));
+		if (!$this->db->where('id',$header->id)->update('tr_expense',$data)) throw new RuntimeException('Cannot update expense header');
+		$keep = array();
+		foreach ($rows as $row) {
+			$data = $row['data']; $file = $this->approvalUpload('doc_file_' . $row['line'],$files);
+			if ($file !== null) $data['doc_file'] = $file;
+			$data['modified_by'] = $this->auth->user_name(); $data['modified_on'] = date('Y-m-d H:i:s');
+			if ($row['id'] !== '') {
+				if (!$this->db->where('id',$row['id'])->where('no_doc',$header->no_doc)->update('tr_expense_detail',$data)) throw new RuntimeException('Cannot update expense detail');
+				$keep[] = $row['id'];
+			} else {
+				$data['no_doc'] = $header->no_doc; $data['created_by'] = $this->auth->user_name(); $data['created_on'] = date('Y-m-d H:i:s');
+				if (!$this->db->insert('tr_expense_detail',$data)) throw new RuntimeException('Cannot insert expense detail');
+				$keep[] = $this->db->insert_id();
+			}
+		}
+		if (!$this->db->where('no_doc',$header->no_doc)->where_not_in('id',$keep)->delete('tr_expense_detail')) throw new RuntimeException('Cannot remove omitted expense details');
 	}
 
+	private function approvalUpload($key, &$files) {
+		if (!isset($_FILES[$key])) return null;
+		$file = $_FILES[$key];
+		if (!is_array($file) || !isset($file['error']) || !is_int($file['error'])) throw new DomainException('Data lampiran tidak valid.');
+		if ($file['error'] === UPLOAD_ERR_NO_FILE) return null;
+		if ($file['error'] !== UPLOAD_ERR_OK) throw new DomainException('Upload lampiran gagal, kode ' . $file['error'] . '.');
+		foreach (array('name','type','tmp_name','size') as $field) if (!isset($file[$field]) || !is_scalar($file[$field])) throw new DomainException('Data lampiran tidak valid.');
+		$directory = FCPATH . 'assets/expense';
+		if (!is_dir($directory) && !@mkdir($directory,0755) && !is_dir($directory)) throw new RuntimeException('Cannot create expense upload directory');
+		$path = realpath($directory);
+		if ($path === false || !is_writable($path)) throw new RuntimeException('Expense upload directory unavailable');
+		$this->load->library('upload');
+		$this->upload->initialize(array('upload_path'=>$path,'allowed_types'=>'gif|jpg|png|jpeg|bmp|pdf|doc|docx|jfif','encrypt_name'=>true,'detect_mime'=>true));
+		if (!$this->upload->do_upload($key)) throw new DomainException('Upload lampiran gagal: ' . strip_tags($this->upload->display_errors('','')));
+		$uploaded = $this->upload->data(); $full = realpath($uploaded['full_path']);
+		if ($full === false || dirname($full) !== $path) throw new RuntimeException('Unexpected expense upload path');
+		$files[] = $full;
+		return basename($full);
+	}
 	// delete
 	public function delete($id){
 		$this->db->trans_begin();
@@ -1403,6 +1388,11 @@ class Expense extends Admin_Controller
 		echo $datacombocoa;die();
 	}
 	public function reject(){
+		$table = $this->input->post('table');
+		if (!in_array($table,array('tr_expense','tr_kasbon','tr_transport_req'),true)) {
+			$this->approvalReply(array('save'=>false,'id'=>'','pesan'=>'Jenis dokumen tidak valid.')); return;
+		}
+		if ($table === 'tr_expense') { $this->approvalMutation('reject',$this->input->post('id')); return; }
 		$result=false;
         $id		= $this->input->post("id");
 		$reason	= $this->input->post("reason");

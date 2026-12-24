@@ -1,6 +1,14 @@
 <link rel="stylesheet" href="<?=base_url()?>assets/plugins/select2/select2.css">
 <script src="<?=base_url()?>assets/plugins/select2/select2.full.min.js"></script>
 <?php
+$approval_context = !empty($approval_context);
+$edit = $edit ?? '0'; $stsview = $stsview ?? '';
+$data_approval = $data_approval ?? array();
+$expenseFileUrl = function ($file) {
+    $file = (string)$file;
+    return $file !== '' && basename(str_replace('\\','/',$file)) === $file
+        ? html_escape(base_url('assets/expense/' . rawurlencode($file))) : '';
+};
 $gambar='';
 $datacombocoa="";
 //$dept='';$app='';$bank_id='';$accnumber='';$accname='';
@@ -15,10 +23,11 @@ if(!isset($data->departement)){
 }
 $budgets=0;
 ?>
-<?=form_open($this->uri->uri_string(),array('id'=>'frm_data','name'=>'frm_data','role'=>'form','class'=>'form-horizontal','enctype'=>'multipart/form-data'));?>
-<input type="hidden" id="id" name="id" value="<?php echo set_value('id', isset($data->id) ? $data->id : ''); ?>">
-<!-- <input type="hidden" id="departement" name="departement" value="<?php echo (isset($data->departement) ? $data->departement: $dept); ?>"> -->
-<input type="hidden" id="nama" name="nama" value="<?php echo (isset($data->nama) ? $data->nama: $this->auth->user_name() ); ?>">
+<?=form_open($this->uri->uri_string(),array('id'=>'frm_data','name'=>'frm_data','role'=>'form','class'=>'form-horizontal','enctype'=>'multipart/form-data','data-expense-base'=>base_url('expense/'),'data-expense-mode'=>$approval_context ? ($edit === '1' ? 'edit' : $stsview) : ''));?>
+<input type="hidden" name="approval_version" value="<?= html_escape($approval_version ?? '') ?>">
+<input type="hidden" id="id" name="id" value="<?= html_escape(set_value('id', isset($data->id) ? $data->id : '')) ?>">
+<!-- <input type="hidden" id="departement" name="departement" value="<?= html_escape((isset($data->departement) ? $data->departement: $dept)) ?>"> -->
+<input type="hidden" id="nama" name="nama" value="<?= html_escape((isset($data->nama) ? $data->nama: $this->auth->user_name() )) ?>">
 <input type="hidden" id="approval" name="approval">
 <style>
 @media screen and (max-width: 520px) {
@@ -66,11 +75,11 @@ $budgets=0;
 				<div class="form-group ">
 					<label class="col-sm-2 col-md-2 control-label">No Dokumen</label>
 					<div class="col-sm-4 col-md-4">
-						<input type="text" class="form-control" id="no_doc" name="no_doc" value="<?php echo (isset($data->no_doc) ? $data->no_doc: ""); ?>" placeholder="Automatic" readonly>
+						<input type="text" class="form-control" id="no_doc" name="no_doc" value="<?= html_escape((isset($data->no_doc) ? $data->no_doc: "")) ?>" placeholder="Automatic" readonly>
 					</div>
 					<label class="col-sm-2 col-md-2 control-label">Tanggal <b class="text-red">*</b></label>
 					<div class="col-sm-4 col-md-4">
-						<input type="date" class="form-control tanggal" id="tgl_doc" name="tgl_doc" value="<?php echo (isset($data->tgl_doc) ? $data->tgl_doc: date("Y-m-d")); ?>" placeholder="Tanggal Dokumen" required>
+						<input type="date" class="form-control tanggal" id="tgl_doc" name="tgl_doc" value="<?= html_escape((isset($data->tgl_doc) ? $data->tgl_doc: date("Y-m-d"))) ?>" placeholder="Tanggal Dokumen" required>
 					</div>
 				</div>
 				<div class="form-group ">
@@ -89,7 +98,7 @@ $budgets=0;
 									$datacombocoa=$record->coa;
 								}
 							}
-							echo '<option value="'.$record->nama.'" '.$selected.' data-budget="'.$record->budget.'" data-approval="'.$record->approval.'" data-coa="'.$record->coa.'">'.$record->nama.'</option>';
+							echo '<option value="'.html_escape($record->nama).'" '.$selected.' data-budget="'.html_escape($record->budget).'" data-approval="'.html_escape($record->approval).'" data-coa="'.html_escape($record->coa).'">'.html_escape($record->nama).'</option>';
 						}
 						?>
 						</select>
@@ -97,14 +106,14 @@ $budgets=0;
 					</div>
 					<label class="col-sm-2 col-md-2 control-label">Keterangan <b class="text-red">*</b></label>
 					<div class="col-sm-4 col-md-4">
-						<input type="text" class="form-control" id="informasi" name="informasi" value="<?php echo (isset($data->informasi) ? $data->informasi: ""); ?>" placeholder="Keterangan" required>
+						<input type="text" class="form-control" id="informasi" name="informasi" value="<?= html_escape((isset($data->informasi) ? $data->informasi: "")) ?>" placeholder="Keterangan" required>
 						<?php
 						if(isset($data->st_reject)){
 							if($data->st_reject!=''){
 								echo '
 								  <div class="alert alert-danger alert-dismissible">
 									<h4><i class="icon fa fa-ban"></i> Alasan Penolakan!</h4>
-									'.$data->st_reject.'
+									'.html_escape($data->st_reject).'
 								  </div>';
 							}
 						}
@@ -153,22 +162,22 @@ $budgets=0;
 					if($record->id_kasbon!='') $tekskasbon=' readonly';?>
 					<tr id='tr1_<?=$idd?>' class='delAll <?=($record->id_kasbon!=''?'kasbonrow':'')?>'>
 						<td data-header="#">
-						<input type='hidden' name='id_kasbon[]' id=id_kasbon_<?=$idd?>' value='<?=$record->id_kasbon;?>'>
-						<input type="hidden" name="filename[]" id="filename_<?=$idd?>" value="<?=$record->doc_file;?>">
-						<input type="hidden" name="detail_id[]" id="raw_id_<?=$idd?>" value="<?=$idd;?>" class="dtlloop"><?=$idd;?></td>
+						<input type='hidden' name='id_kasbon[]' id='id_kasbon_<?=$idd?>' value='<?= html_escape($record->id_kasbon) ?>'>
+						<input type="hidden" name="filename[]" id="filename_<?=$idd?>" value="<?= html_escape($record->doc_file) ?>">
+						<input type="hidden" name="record_id[]" value="<?= html_escape($record->id) ?>"><input type="hidden" name="detail_id[]" id="raw_id_<?=$idd?>" value="<?=$idd;?>" class="dtlloop"><?=$idd;?></td>
 						<td data-header="Jenis & Tanggal">
 						<?php
 						if($tekskasbon=='') {
 							echo form_dropdown('coa[]',$data_budget, (isset($record->coa)?$record->coa:''),array('id'=>'coa'.$idd,'required'=>'required','class'=>'form-control select2','style'=>'width:300px'));
 						} else {
-							echo '<input type="hidden" name="coa[]" id="coa'.$idd.'" value="'.$record->coa.'">';
+							echo '<input type="hidden" name="coa[]" id="coa'.$idd.'" value="'.html_escape($record->coa).'">';
 						}
 						?>
-						<input type="date" class="form-control tanggal input-sm" name="tanggal[]" id="tanggal<?=$idd;?>" value="<?=$record->tanggal;?>" <?=$tekskasbon?> ></td>
-						<td data-header="Barang / Jasa & Keterangan"><input type="text" class="form-control input-sm" name="deskripsi[]" id="deskripsi_<?=$idd;?>" value="<?=$record->deskripsi;?>" <?=$tekskasbon?> style='width:100px' >
-						<input type="text" class="form-control input-sm" name="keterangan[]" id="keterangan_<?=$idd;?>" value="<?=$record->keterangan;?>" style='width:100px'></td>
-						<td data-header="Qty"><input type="text" class="form-control divide input-sm" name="qty[]" id="qty_<?=$idd;?>" value="<?=$record->qty;?>" onblur="cektotal(<?=$idd;?>)" <?=$tekskasbon?> size="15"></td>
-						<td data-header="Harga Satuan"><input type="text" class="form-control divide input-sm" name="harga[]" id="harga_<?=$idd;?>" value="<?=$record->harga;?>" onblur="cektotal(<?=$idd;?>)" <?=$tekskasbon?> ></td>
+						<input type="date" class="form-control tanggal input-sm" name="tanggal[]" id="tanggal<?=$idd;?>" value="<?= html_escape($record->tanggal) ?>" <?=$tekskasbon?> ></td>
+						<td data-header="Barang / Jasa & Keterangan"><input type="text" class="form-control input-sm" name="deskripsi[]" id="deskripsi_<?=$idd;?>" maxlength="255" required value="<?= html_escape($record->deskripsi) ?>" <?=$tekskasbon?> style='width:100px' >
+						<input type="text" class="form-control input-sm" name="keterangan[]" id="keterangan_<?=$idd;?>" value="<?= html_escape($record->keterangan) ?>" style='width:100px'></td>
+						<td data-header="Qty"><input type="text" class="form-control divide input-sm" name="qty[]" id="qty_<?=$idd;?>" value="<?= html_escape($record->qty) ?>" onblur="cektotal(<?=$idd;?>)" <?=$tekskasbon?> size="15"></td>
+						<td data-header="Harga Satuan"><input type="text" class="form-control divide input-sm" name="harga[]" id="harga_<?=$idd;?>" value="<?= html_escape($record->harga) ?>" onblur="cektotal(<?=$idd;?>)" <?=$tekskasbon?> ></td>
 						<td data-header="Expense"><input type="text" class="form-control divide subtotal input-sm" name="expense[]" id="expense_<?=$idd;?>" value="<?=($record->expense);?>" tabindex="-1" readonly></td>
 						<td data-header="Kasbon"><input type="text" class="form-control divide subkasbon input-sm" name="kasbon[]" id="kasbon_<?=$idd;?>" value="<?=($record->kasbon);?>" tabindex="-1" readonly></td>
 						<td data-header="Bon Bukti" width="50">
@@ -176,20 +185,20 @@ $budgets=0;
 							  <!--<label for="doc_file<?=$idd?>" <?=($tekskasbon!=''?'class="hidden"':'')?> >Upload file</label>-->
 							  <input type="file" name="doc_file_<?=$idd?>" id="doc_file_<?=$idd?>" style="width: 90px" />
 							</div>
-						<span class="pull-right"><?=($record->doc_file!=''?'<a href="'.base_url('assets/expense/'.$record->doc_file).'" download target="_blank"><i class="fa fa-download"></i></a>':'')?></span>
+						<span class="pull-right"><?=($expenseFileUrl($record->doc_file) !== ''?'<a href="'.$expenseFileUrl($record->doc_file).'" download target="_blank"><i class="fa fa-download"></i></a>':'')?></span>
 						</td>
 						<th scope="row" align='center'><button type='button' class='btn btn-danger btn-xs stsview' data-toggle='tooltip' onClick='delDetail(<?=$idd?>)' title='Hapus data'><i class='fa fa-close'></i> Hapus</button></th>
 					</tr>
 					<?php 
-						if($record->doc_file!=''){
-							 if(strpos($record->doc_file,'pdf',0)>1){
+						if($expenseFileUrl($record->doc_file) !== ''){
+							 if(strtolower(pathinfo($record->doc_file,PATHINFO_EXTENSION)) === 'pdf'){
 								$gambar.='<div class="col-md-12">
-								<iframe src="'.base_url('assets/expense/'.$record->doc_file).'#toolbar=0&navpanes=0" title="PDF" style="width:600px; height:500px;" frameborder="0">
-										 <a href="'.base_url('assets/expense/'.$record->doc_file).'">Download PDF</a>
+								<iframe src="'.$expenseFileUrl($record->doc_file).'#toolbar=0&navpanes=0" title="PDF" style="width:600px; height:500px;" frameborder="0">
+										 <a href="'.$expenseFileUrl($record->doc_file).'">Download PDF</a>
 								</iframe>
-								<br />'.$record->no_doc.'</div>';
-							 }else{
-								$gambar.='<div class="col-md-4"><a href="'.base_url('assets/expense/'.$record->doc_file).'" target="_blank"><img src="'.base_url('assets/expense/'.$record->doc_file).'" class="img-responsive"></a><br />'.$record->no_doc.'</div>';
+								<br />'.html_escape($record->no_doc).'</div>';
+							 }elseif(in_array(strtolower(pathinfo($record->doc_file,PATHINFO_EXTENSION)),array('gif','jpg','jpeg','png','bmp','jfif'),true)){
+								$gambar.='<div class="col-md-4"><a href="'.$expenseFileUrl($record->doc_file).'" target="_blank"><img alt="Lampiran expense" src="'.$expenseFileUrl($record->doc_file).'" class="img-responsive"></a><br />'.html_escape($record->no_doc).'</div>';
 							 }
 						}
 						$total_expense=($total_expense+($record->expense));
@@ -219,14 +228,14 @@ $budgets=0;
 							if($data->status==0){
 								if($stsview=='approval'){
 									$urlback='list_expense_approval';
-									echo '<a class="btn btn-warning btn-sm" onclick="data_approve()"><i class="fa fa-check-square-o">&nbsp;</i>Approve</a>';
-									echo ' <a class="btn btn-danger btn-sm" onclick="data_reject()"><i class="fa fa-ban">&nbsp;</i> Reject</a>';
+									if (has_permission('Expense_Approval.Manage')) echo '<button type="button" class="btn btn-warning btn-sm" data-expense-action="approve">Approve</button>';
+									if (has_permission('Expense_Approval.Manage')) echo ' <button type="button" class="btn btn-danger btn-sm" data-expense-action="reject">Reject</button>';
 								}
 							}
 						}
 						?>
 						<button type="submit" name="save" class="btn btn-success btn-sm stsview" id="submit"><i class="fa fa-save">&nbsp;</i>Simpan</button>
-						<a class="btn btn-default btn-sm" onclick="window.location.reload();return false;"><i class="fa fa-reply">&nbsp;</i>Batal</a>
+						<?php if ($approval_context): ?><button type="button" class="btn btn-default btn-sm" data-expense-back>Kembali</button><?php else: ?><a class="btn btn-default btn-sm" onclick="window.location.reload();return false;"><i class="fa fa-reply">&nbsp;</i>Batal</a><?php endif; ?>
 					</div>
 				</div>
 				<div class="row">
@@ -246,7 +255,7 @@ foreach($data_budget as $keys=>$val){
 ?>
 <script src="<?= base_url('assets/js/number-divider.min.js')?>"></script>
 <script type="text/javascript">
-var combocoa="<?=$datacombocoa?>";
+var combocoa=<?= json_encode($datacombocoa,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 function getcoabudget(datacoa){
 	formdata={coa : datacoa};
 	$.ajax({
@@ -262,8 +271,8 @@ function getcoabudget(datacoa){
 		}
 	});		
 }
-<?php if($datacombocoa!=''){
-	echo "getcoabudget('".$datacombocoa."');
+<?php if(!$approval_context && $datacombocoa!=''){
+	echo "getcoabudget(".json_encode($datacombocoa,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).");
 	";
 }?>
 $('#pettycash').blur(function(){
@@ -276,10 +285,10 @@ $('#pettycash').blur(function(){
 	getcoabudget(coa);
 });
 	var url_save = siteurl+'expense/save/';
-	var url_approve = siteurl+'expense/approve/';
 	var nomor=<?=$idd?>;
 	$('.divide').divide();
 	$('.select2').select2();
+    <?php if (!$approval_context): ?>
     $('#frm_data').on('submit', function(e){
         e.preventDefault();
 		var errors="";
@@ -333,10 +342,8 @@ $('#pettycash').blur(function(){
 					} else {
 						swal({
 							title: "Gagal!",
-							text: "Data Gagal Di Simpan",
-							type: "error",
-							timer: 1500,
-							showConfirmButton: false
+							text: msg['pesan'] || "Data Gagal Di Simpan",
+							type: "error"
 						});
 					};
 					console.log(msg);
@@ -361,17 +368,18 @@ $('#pettycash').blur(function(){
 			return false;
 		}
     });
+	<?php endif; ?>
 	<?php if(isset($stsview)){
 		if($stsview=='view'){
 			?>
 			$(".stsview").addClass("hidden");
-			$("#frm_data :input").prop("disabled", true);
+			$("#frm_data :input").not("[data-expense-action],[data-expense-back]").prop("disabled", true);
 			<?php
 		}
 		if($stsview=='approval'){
 			?>
 			$(".stsview").addClass("hidden");
-			$("#frm_data :input").prop("disabled", true);
+			$("#frm_data :input").not("[data-expense-action],[data-expense-back]").prop("disabled", true);
 			<?php
 		}
 	}?>
@@ -406,7 +414,7 @@ $('#pettycash').blur(function(){
 		var nama = $("#nama").val();
 		var departement = $("#departement").val();
 		$.ajax({
-			url: siteurl +'expense/get_kasbon/'+nama+'/'+departement+'/<?= (isset($data->no_doc) ? $data->no_doc: ""); ?>',
+			url: siteurl +'expense/get_kasbon/'+encodeURIComponent(nama)+'/'+encodeURIComponent(departement)+'/'+encodeURIComponent(<?= json_encode($data->no_doc ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>),
 			cache: false,
 			type: "POST",
 			dataType: "json",
@@ -477,7 +485,7 @@ $('#pettycash').blur(function(){
 			Rows	+=			"<input type='date' class='form-control tanggal input-sm' placeholder='Tanggal' name='tanggal[]' id='tanggal_"+nomor+"' />";
 			Rows	+= 		"</td>";
 			Rows	+= 		"<td data-header='Barang / Jasa & Keterangan'>";
-			Rows	+=			"<input type='text' class='form-control input-sm' placeholder='Barang/Jasa' name='deskripsi[]' id='deskripsi_"+nomor+"' style='width:100px' />";
+			Rows	+=			"<input type='text' class='form-control input-sm' placeholder='Barang/Jasa' maxlength='255' required name='deskripsi[]' id='deskripsi_"+nomor+"' style='width:100px' />";
 			Rows	+=			"<input type='text' class='form-control input-sm' placeholder='Keterangan' name='keterangan[]' id='keterangan_"+nomor+"' style='width:100px' />";
 			Rows	+= 		"</td>";
 			Rows	+= 		"<td data-header='Qty'>";
@@ -517,127 +525,7 @@ $('#pettycash').blur(function(){
 		cektotal(row);
 	}
 
-	function data_approve(){
-		swal({
-		  title: "Anda Yakin?",
-		  text: "Data Akan Disetujui!",
-		  type: "info",
-		  showCancelButton: true,
-		  confirmButtonText: "Ya, setuju!",
-		  cancelButtonText: "Tidak!",
-		  closeOnConfirm: false,
-		  closeOnCancel: true
-		},
-		function(isConfirm){
-		  if (isConfirm) {
-			id=$("#id").val();
-			$.ajax({
-				url: url_approve+id,
-				dataType : "json",
-				type: 'POST',
-				success: function(msg){
-					if(msg['save']=='1'){
-						swal({
-							title: "Sukses!",
-							text: "Data Berhasil Di Setujui",
-							type: "success",
-							timer: 1500,
-							showConfirmButton: false
-						});
-						window.location=siteurl+'expense/<?=$urlback?>';
-					} else {
-						swal({
-							title: "Gagal!",
-							text: "Data Gagal Di Setujui",
-							type: "error",
-							timer: 1500,
-							showConfirmButton: false
-						});
-					};
-					console.log(msg);
-				},
-				error: function(msg){
-					swal({
-						title: "Gagal!",
-						text: "Ajax Data Gagal Di Proses",
-						type: "error",
-						timer: 1500,
-						showConfirmButton: false
-					});
-					console.log(msg);
-				}
-			});
-		  }
-		});
-	}
-	function data_reject(){
-		swal({
-			title: "Perhatian",
-			text: "Berikan alasan penolakan",
-			type: "input",
-			showCancelButton: true,
-			closeOnConfirm: false,
-			closeOnCancel: true },
-			function(inputValue){
-				 if (inputValue === false) return false;
-				 if (inputValue === "") {
-					swal.showInputError("Tuliskan alasan anda");
-					return false
-				}
-
-				swal({
-				  title: "Anda Yakin?",
-				  text: "Data Akan Tolak!",
-				  type: "warning",
-				  showCancelButton: true,
-				  confirmButtonText: "Ya, tolak!",
-				  cancelButtonText: "Tidak!",
-				  closeOnConfirm: false,
-				  closeOnCancel: true
-				},
-				function(isConfirm){
-				  if (isConfirm) {
-					id=$("#id").val();
-					$.ajax({
-						url: base_url+'expense/reject/',
-						data: {'id':id,'reason':inputValue,'table':'tr_expense'},
-						dataType : "json",
-						type: 'POST',
-						success: function(msg){
-							if(msg['save']=='1'){
-								swal({
-									title: "Sukses!",
-									text: "Data Berhasil Di Tolak",
-									type: "success",
-									timer: 1500,
-									showConfirmButton: false
-								});
-								window.location.reload();
-							} else {
-								swal({
-									title: "Gagal!",
-									text: "Data Gagal Di Tolak",
-									type: "error",
-									timer: 1500,
-									showConfirmButton: false
-								});
-							};
-							console.log(msg);
-						},
-						error: function(msg){
-							swal({
-								title: "Gagal!",
-								text: "Ajax Data Gagal Di Proses",
-								type: "error",
-								timer: 1500,
-								showConfirmButton: false
-							});
-							console.log(msg);
-						}
-					});
-				  }
-				});
-
-			 });
-	}	
 </script>
+<?php if ($approval_context): ?>
+<script src="<?= base_url('assets/js/expense_approval.js') ?>"></script>
+<?php endif; ?>

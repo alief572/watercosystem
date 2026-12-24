@@ -204,7 +204,7 @@ class Expense_model extends BF_Model
 			'index'      => array(1=>'a.no_doc', 2=>'a.tgl_doc', 3=>'b.username', 4=>'c.username', 5=>'a.informasi', 6=>'a.jumlah', 7=>'a.status'),
 			'list_all'   => array(1=>'a.no_doc', 2=>'a.tgl_doc', 3=>'b.username', 4=>'c.username', 5=>'a.informasi', 6=>'a.jumlah', 7=>'a.status'),
 			'petty_cash' => array(1=>'a.no_doc', 2=>'a.tgl_doc', 3=>'b.username', 4=>'c.username', 5=>'a.informasi', 6=>'a.status'),
-			'approval'   => array(1=>'a.no_doc', 2=>'a.tgl_doc', 3=>'b.username', 4=>'a.informasi', 5=>'a.status'),
+			'approval'   => array(1=>'a.no_doc', 2=>'a.tgl_doc', 3=>'COALESCE(b.username,a.nama)', 4=>'a.informasi', 5=>'a.status'),
 		);
 		$columns = $maps[$filter];
 		$orders = $request['order'] ?? array();
@@ -219,14 +219,17 @@ class Expense_model extends BF_Model
 		}
 		$sort[] = 'a.id DESC';
 
-		$from = ' FROM ' . DBERP . '.' . $this->table_name . ' a LEFT JOIN users b ON a.nama = b.username LEFT JOIN users c ON a.approval = c.username';
+		$from = ' FROM ' . DBERP . '.' . $this->table_name . ' a LEFT JOIN users b ON a.nama = b.username';
+		if ($filter !== 'approval') $from .= ' LEFT JOIN users c ON a.approval = c.username';
 		$where = ' WHERE ' . $baseWhere;
 		$binds = $baseBinds;
 		$searchSql = ''; $searchBinds = array();
 		if ($search !== '') {
 			$needle = '%' . str_replace(array('!','%','_'), array('!!','!%','!_'), $search) . '%';
 			$parts = array();
-			foreach (array('a.no_doc', 'a.tgl_doc', 'b.username', 'c.username', 'a.informasi') as $field) {
+			$searchFields = array('a.no_doc', 'a.tgl_doc', 'COALESCE(b.username,a.nama)', 'a.informasi');
+			if ($filter !== 'approval') $searchFields[] = 'c.username';
+			foreach ($searchFields as $field) {
 				$parts[] = $field . " LIKE ? ESCAPE '!'";
 				$searchBinds[] = $needle;
 			}
@@ -235,7 +238,11 @@ class Expense_model extends BF_Model
 
 		$total = (int) $this->listQuery('SELECT COUNT(*) AS total' . $from . $where, $binds)->row()->total;
 		$filtered = $searchSql === '' ? $total : (int) $this->listQuery('SELECT COUNT(*) AS total' . $from . $where . $searchSql, array_merge($binds, $searchBinds))->row()->total;
-		$rows = $this->listQuery('SELECT a.id, a.no_doc, a.tgl_doc, a.informasi, a.jumlah, a.status, b.username AS nmuser, c.username AS nmapproval'
+		$approvalFlags = $filter === 'approval' ? ", NOT EXISTS (SELECT 1 FROM tr_expense_detail d WHERE d.no_doc=a.no_doc AND COALESCE(d.status,-1) <> 0)
+			AND NOT EXISTS (SELECT 1 FROM request_payment r WHERE r.no_doc=a.no_doc AND r.tipe='expense')
+			AND NOT EXISTS (SELECT 1 FROM payment_approve p WHERE p.no_doc=a.no_doc AND p.tipe='expense') AS approval_pending" : '';
+		$approver = $filter === 'approval' ? 'NULL' : 'c.username';
+		$rows = $this->listQuery('SELECT a.id, a.no_doc, a.tgl_doc, a.informasi, a.jumlah, a.status, COALESCE(b.username,a.nama) AS nmuser, ' . $approver . ' AS nmapproval' . $approvalFlags
 			. $from . $where . $searchSql . ' ORDER BY ' . implode(', ', $sort) . ' LIMIT ' . $page['length'] . ' OFFSET ' . $page['start'],
 			array_merge($binds, $searchBinds))->result();
 		return array('draw'=>$page['draw'], 'start'=>$page['start'], 'total'=>$total, 'filtered'=>$filtered, 'rows'=>$rows);
@@ -245,6 +252,64 @@ class Expense_model extends BF_Model
 		$query = $this->db->query($sql, $binds);
 		if (!$query) throw new RuntimeException('Cannot read expense list');
 		return $query;
+	}
+
+	public function approvalField($value, $label, $max, $required = true) {
+		if (!is_scalar($value) || is_bool($value)) throw new DomainException($label . ' tidak valid.');
+		$value = trim((string)$value);
+		$length = preg_match_all('/./us', $value);
+		if ($length === false || $length > $max || ($required && $value === '')) throw new DomainException($label . ' tidak valid.');
+		return $value;
+	}
+
+	// Batas 255 mengikuti Request_payment_model::snapshot().
+	public function approvalDescription($value) {
+		try { return $this->approvalField($value,'Barang/Jasa',255); }
+		catch (DomainException $e) { throw new DomainException('Barang/Jasa wajib diisi, maksimal 255 karakter.'); }
+	}
+
+	public function approvalNumber($value, $label, $max = 9007199254740991, $decimals = 0) {
+		$value = $this->approvalField($value, $label, 100, false);
+		if ($value === '') return 0;
+		if (!preg_match('/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?$/D', $value)) throw new DomainException($label . ' tidak valid.');
+		$plain = str_replace(',', '', $value);
+		if (!$decimals && strpos($plain, '.') !== false && trim(substr($plain,strpos($plain,'.')+1),'0') !== '') {
+			throw new DomainException($label . ' harus bilangan bulat sesuai presisi database.');
+		}
+		$number = (float)$plain;
+		// ponytail: exact integer arithmetic up to 2^53-1; use decimal DB arithmetic for larger amounts.
+		if (!is_finite($number) || $number > $max) throw new DomainException($label . ' melewati batas perhitungan aman.');
+		return $decimals ? round($number,2) : (int)$number;
+	}
+
+	public function approvalDate($value) {
+		$value = $this->approvalField($value, 'Tanggal', 10);
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		if (!$date || $date->format('Y-m-d') !== $value || (int)$date->format('Y') < 1000) throw new DomainException('Tanggal tidak valid.');
+		return $value;
+	}
+
+	public function approvalState($id, $lock = false) {
+		$id = $this->approvalField($id, 'ID dokumen', 20);
+		if (!ctype_digit($id) || (int)$id < 1) throw new DomainException('ID dokumen tidak valid.');
+		$suffix = $lock ? ' FOR UPDATE' : '';
+		$header = $this->listQuery('SELECT * FROM tr_expense WHERE id = ?' . $suffix, array($id))->row();
+		if (!$header) throw new DomainException('Dokumen tidak ditemukan.');
+		$this->approvalField($header->no_doc, 'Nomor dokumen',50);
+		$numbers = $this->listQuery('SELECT id FROM tr_expense WHERE no_doc = ?' . $suffix, array($header->no_doc))->result();
+		if (count($numbers) !== 1) throw new DomainException('Nomor dokumen kosong atau ambigu.');
+		$details = $this->listQuery('SELECT * FROM tr_expense_detail WHERE no_doc = ? ORDER BY id' . $suffix, array($header->no_doc))->result();
+		return array($header, $details, hash('sha256', serialize(array($header,$details))));
+	}
+
+	public function approvalPending($header, $details) {
+		if ((string)$header->status !== '0') throw new DomainException('Dokumen sudah diproses. Muat ulang daftar.');
+		foreach ($details as $row) if ((string)$row->status !== '0') throw new DomainException('Detail sudah diproses pembayaran.');
+		foreach (array('request_payment','payment_approve') as $table) {
+			if ($this->listQuery('SELECT id FROM ' . $table . " WHERE no_doc = ? AND tipe = 'expense' LIMIT 1",array($header->no_doc))->row()) {
+				throw new DomainException('Dokumen sudah diajukan untuk pembayaran.');
+			}
+		}
 	}
 
 	// get data
