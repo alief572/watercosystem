@@ -19,6 +19,63 @@ class Jurnal_model extends CI_Model
         parent::__construct();
     }
 
+    // Cek langsung ke GL, bukan ke status ERP: status ERP bisa mundur (mis. restore database) sementara jurnal di GL tetap ada.
+    // Ketiga fungsi mengembalikan nomor jurnal yang sudah ada, atau NULL bila aman diposting.
+
+    /** Penerimaan: jurnal BUM yang batal diabaikan supaya bisa diposting ulang. */
+    public function cek_gl_penerimaan($kd_pembayaran)
+    {
+        $row = $this->_query_gl(
+            "SELECT GROUP_CONCAT(nomor ORDER BY nomor SEPARATOR ', ') AS nomor FROM " . DBACC . ".jarh
+             WHERE kd_pembayaran = ? AND COALESCE(batal, '0') <> '1'",
+            [$kd_pembayaran]
+        );
+        return $row->nomor;
+    }
+
+    /** Invoice: jurnal balik manual memakai no_reff 'Umum', jadi dicocokkan juga lewat nomor invoice di keterangan. */
+    public function cek_gl_invoice($no_invoice, $no_surat)
+    {
+        $row = $this->_query_gl(
+            "SELECT COALESCE(SUM(kredit - debet), 0) AS net, GROUP_CONCAT(DISTINCT nomor ORDER BY nomor SEPARATOR ', ') AS nomor
+             FROM " . DBACC . ".jurnal
+             WHERE tipe = 'JV' AND no_perkiraan = '2101-03-01' AND (no_reff = ? OR keterangan LIKE ?)",
+            [$no_invoice, '% No ' . $no_surat . '%']
+        );
+        return $row->net > 0 ? $row->nomor : null;
+    }
+
+    /**
+     * Revenue: satu SO boleh diakui bertahap, jadi yang ditolak adalah id yang sama diposting lagi
+     * atau total di GL + posting baru melebihi nilai SO (menangkap revenue yang dibuat ulang dengan id lain).
+     */
+    public function cek_gl_revenue($id, $no_surat, $pengakuan, $nilai_so)
+    {
+        $row = $this->_query_gl(
+            "SELECT COALESCE(SUM(kredit - debet), 0) AS net,
+                    COALESCE(SUM(CASE WHEN no_reff = ? THEN kredit - debet ELSE 0 END), 0) AS net_id,
+                    GROUP_CONCAT(DISTINCT nomor ORDER BY nomor SEPARATOR ', ') AS nomor
+             FROM " . DBACC . ".jurnal
+             WHERE tipe = 'JV' AND no_perkiraan = '4101-01-01' AND keterangan LIKE ?",
+            [(string) $id, '%Nomor SO ' . $no_surat . '%']
+        );
+        if ($row->net <= 0) {
+            return null;
+        }
+        $id_sudah = $row->net_id > 0 && $row->net >= $row->net_id;
+        $lebih    = $row->net + $pengakuan - $nilai_so > 1; // toleransi pembulatan Rp1
+        return $id_sudah || $lebih ? $row->nomor : null;
+    }
+
+    private function _query_gl($sql, $bind)
+    {
+        $q = $this->db->query($sql, $bind);
+        if (!$q) {
+            throw new RuntimeException('Cek jurnal GL gagal, posting dibatalkan.');
+        }
+        return $q->row();
+    }
+
 	public function get_coa_Bank_Cabang($Cabang)
 	{
 		//$db2=$this->load->database('accounting', TRUE);

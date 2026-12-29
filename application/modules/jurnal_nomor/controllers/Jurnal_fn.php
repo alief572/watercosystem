@@ -163,6 +163,13 @@ class Jurnal_fn extends CI_Controller
             return;
         }
 
+        $sudah = $this->Jurnal_model->cek_gl_invoice($reff, $inv->no_surat);
+        if ($sudah) {
+            $this->db->trans_rollback();
+            echo json_encode(['save' => 0, 'msg' => 'Invoice ini sudah punya jurnal di GL: ' . $sudah . '. Hubungi accounting sebelum posting ulang.']);
+            return;
+        }
+
         $Nomor_JV = $this->Jurnal_model->get_Nomor_Jurnal_Sales('101', $tgl_inv);
 
         $this->db->insert(DBACC . '.javh', [
@@ -415,6 +422,13 @@ class Jurnal_fn extends CI_Controller
             return;
         }
 
+        $sudah = $this->Jurnal_model->cek_gl_penerimaan($reff);
+        if ($sudah) {
+            $this->db->trans_rollback();
+            echo json_encode(['save' => 0, 'msg' => 'Penerimaan ini sudah punya jurnal di GL: ' . $sudah . '. Hubungi accounting sebelum posting ulang.']);
+            return;
+        }
+
         ## NOMOR BUM ##
         $Nomor_BUM = $this->Jurnal_model->get_Nomor_Jurnal_BUM('101', $tgl_inv);
 
@@ -520,7 +534,7 @@ class Jurnal_fn extends CI_Controller
         $this->db->trans_begin();
 
         // Kunci baris revenue lalu cek belum dijurnal (anti jurnal ganda).
-        $rev = $this->db->query("SELECT status_jurnal FROM tr_revenue WHERE id = ? FOR UPDATE", [$reff])->row();
+        $rev = $this->db->query("SELECT status_jurnal, no_surat, pengakuan_invoice, nilai_so FROM tr_revenue WHERE id = ? FOR UPDATE", [$reff])->row();
         if (!$rev) {
             $this->db->trans_rollback();
             echo json_encode(['save' => 0, 'msg' => 'Data pengakuan revenue tidak ditemukan.']);
@@ -529,6 +543,13 @@ class Jurnal_fn extends CI_Controller
         if ($rev->status_jurnal !== 'OPN') {
             $this->db->trans_rollback();
             echo json_encode(['save' => 0, 'msg' => 'Jurnal revenue ini sudah pernah disimpan.']);
+            return;
+        }
+
+        $sudah = $this->Jurnal_model->cek_gl_revenue($reff, $rev->no_surat, $rev->pengakuan_invoice, $rev->nilai_so);
+        if ($sudah) {
+            $this->db->trans_rollback();
+            echo json_encode(['save' => 0, 'msg' => 'Revenue SO ini sudah punya jurnal di GL: ' . $sudah . '. Hubungi accounting sebelum posting ulang.']);
             return;
         }
 
