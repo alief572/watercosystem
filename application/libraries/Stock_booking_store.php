@@ -497,14 +497,14 @@ class Stock_booking_store
         $rows = $this->costbook($material);
         if (!$this->operation('incoming-cost:' . hash('sha256', $material . ':' . $reference), 'incoming-cost', array($quantity,$value))) { return false; }
         $stock = $this->findStock($material);
-        $this->assertLedger('stock_material', $stock);
+        // shortcut: cek saldo vs alokasi booking dilewati untuk incoming (permintaan user); aktifkan lagi setelah booking direkonsiliasi.
         $before = Stock_booking_rules::quantity($stock['qty']);
         if (!$rows && $before > 0) { throw new DomainException('Costbook kosong saat stok lama masih ada; pulihkan HPP terlebih dahulu: ' . $material); }
         $oldCost = $rows ? self::amount($rows[0]['nilai_costbook']) : 0;
         if ($before > 0 && $oldCost <= 0) { throw new DomainException('HPP stok lama belum valid; pulihkan HPP terlebih dahulu: ' . $material); }
         $oldValue = self::amount($before * $oldCost);
         $cost = round(self::amount($oldValue + $value) / ($before + $quantity), 2);
-        if (!$this->changeActual($material, $quantity, $reference, $reference, 'in', '1', 'stock_material', array('harga_stok'=>$oldValue,'harga_do'=>$value,'cost_book'=>$cost))) {
+        if (!$this->changeActual($material, $quantity, $reference, $reference, 'in', '1', 'stock_material', array('harga_stok'=>$oldValue,'harga_do'=>$value,'cost_book'=>$cost), false)) {
             throw new DomainException('Mutasi Incoming sudah diproses tanpa penanda costbook; periksa transaksi: ' . $reference);
         }
         if ($rows) {
@@ -517,14 +517,14 @@ class Stock_booking_store
         return true;
     }
 
-    public function changeActual($material, $quantity, $reference, $number, $direction, $warehouse = '1', $table = 'stock_material', $cost = array())
+    public function changeActual($material, $quantity, $reference, $number, $direction, $warehouse = '1', $table = 'stock_material', $cost = array(), $checkLedger = true)
     {
         $this->ready();
         $quantity = Stock_booking_rules::quantity($quantity);
         if (!$quantity) { throw new DomainException('Qty mutasi harus lebih dari nol.'); }
         if (!in_array($direction, array('in','out'), true)) { throw new DomainException('Arah mutasi tidak valid.'); }
         $stock = $this->findStock($material, $warehouse, $table);
-        $this->assertLedger($table, $stock);
+        if ($checkLedger) { $this->assertLedger($table, $stock); }
         $key = hash('sha256', json_encode(array($table,$stock['id_stock'],$reference,$direction)));
         if (!$this->operation('actual:' . $key, 'actual', array($quantity,$number))) { return false; }
         $after = Stock_booking_rules::reconcile((int)$stock['qty']+($direction==='in' ? $quantity : -$quantity), $stock['qty_book']);

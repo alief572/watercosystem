@@ -161,6 +161,9 @@ try {
     incomingCheck((float)incomingRows('tr_incoming')[0]['total_barang'] === 400.0 && (float)incomingRows('tr_incoming')[0]['hutang_idr'] === 400.0, 'Header total counted twice');
     incomingReset(0,array()); incomingCheck(incomingRun('Incoming','SaveNew',incomingPost())['status'] === 1 && (float)incomingRows('ms_costbook')[0]['nilai_costbook'] === 200.0, 'Missing zero-stock master not initialized');
     incomingReset(0,array(0)); incomingCheck(incomingRun('Incoming','SaveNew',incomingPost())['status'] === 1 && (float)incomingRows('ms_costbook')[0]['nilai_costbook'] === 200.0, 'Initial zero costbook not updated');
+    incomingReset(); $connection->query('UPDATE stock_material SET qty_book=2,qty_free=8');
+    incomingCheck(incomingRun('Incoming','SaveNew',incomingPost())['status'] === 1, 'Booking tanpa alokasi masih menahan Incoming');
+    $stock = incomingRows('stock_material')[0]; incomingCheck((int)$stock['qty'] === 12 && (int)$stock['qty_book'] === 2 && (int)$stock['qty_free'] === 10, 'Incoming mengubah booking');
     incomingReset(1,array()); incomingReject(incomingPost(), 'stok lama');
     foreach (array(null,-1,0) as $invalid) { incomingReset(10,array($invalid)); incomingReject(incomingPost(), $invalid === null || $invalid === -1 ? 'Nilai biaya' : 'HPP stok lama'); }
     incomingReset(10,array(100,200)); incomingReject(incomingPost(), 'ganda');
