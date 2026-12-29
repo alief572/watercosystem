@@ -1002,7 +1002,7 @@ class Incoming extends Admin_Controller
 						'lotno'=>$line['loto'] ?? '', 'id_gudang'=>$line['gudang'] ?? ($post['id_gudang'] ?? ''),
 						'id_roll'=>$line['id_roll'] ?? '', 'kode_barang'=>$line['kodebarang'] ?? '', 'ppn'=>$tax,'harga_total'=>$value+$tax);
 					foreach (array('length'=>'panjang2','width'=>'weight','weight'=>'weight','width_recive'=>'widthrecive','panjang'=>'panjang2','actual_berat'=>'aktual','selisih'=>'selisih','thickness'=>'thickness') as $column=>$field) {
-						$detail[$column] = Stock_booking_store::amount($line[$field] ?? 0);
+						$detail[$column] = Stock_booking_store::amount(($line[$field] ?? '') === '' ? 0 : $line[$field]); // kolom tersembunyi di form terkirim kosong
 					}
 					$details[] = $detail;
 				}

@@ -98,7 +98,8 @@ function incomingReset($qty = 10, $costs = array(100)) {
 }
 function incomingPost($price = 200) {
     return array('tanggal'=>'2026-11-17','matauang'=>'idr','id_suplier'=>'SUP1','pic'=>'Test','id_gudang'=>'1',
-        'dt'=>array(array('nopo'=>'PO1','detail'=>array(array('id_material'=>'LVL400001','iddtpo'=>'PO1-1','qtyrecive'=>2,'hargasatuan'=>$price,'ppn'=>0)))));
+        'dt'=>array(array('nopo'=>'PO1','detail'=>array(array('id_material'=>'LVL400001','iddtpo'=>'PO1-1','qtyrecive'=>2,'hargasatuan'=>$price,'ppn'=>0,
+            'panjang2'=>'','widthrecive'=>'','aktual'=>'','selisih'=>'')))));
 }
 function incomingSnapshot() {
     $result = array(); foreach (array_merge($GLOBALS['tables'], array('stock_booking_operations')) as $table) { $result[$table] = incomingRows($table); } return $result;
