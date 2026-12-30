@@ -188,6 +188,65 @@ class Auth
         return FALSE;
     }
 
+    // Hari pertama password wajib diganti (Y-m-d): 3 bulan kalender setelah terakhir diganti.
+    public static function password_expiry_date($changed_at)
+    {
+        return date('Y-m-d', strtotime($changed_at . ' +3 months'));
+    }
+
+    // Yang dibandingkan tanggalnya, supaya user tidak terblokir di tengah hari kerja.
+    public static function password_expired($changed_at, $today = null)
+    {
+        return ($today ?? date('Y-m-d')) >= self::password_expiry_date($changed_at);
+    }
+
+    // Syarat password baru: minimal 8 karakter, ada huruf besar, huruf kecil, angka, dan simbol.
+    public static function password_is_strong($password)
+    {
+        return mb_strlen($password, 'UTF-8') >= 8
+            && preg_match('/\p{Lu}/u', $password)
+            && preg_match('/\p{Ll}/u', $password)
+            && preg_match('/[0-9]/', $password)
+            && preg_match('/[\p{P}\p{S}]/u', $password);
+    }
+
+    // Isian ganti password yang salah: nama field => kunci bahasa. Kosong berarti boleh disimpan.
+    public static function password_change_errors($current_hash, $old, $new, $repeat)
+    {
+        $errors = array();
+
+        if ($old === '') {
+            $errors['old_password'] = 'users_old_password_required';
+        } elseif (!password_verify($old, $current_hash)) {
+            $errors['old_password'] = 'users_old_password_wrong';
+        }
+
+        if ($new === '') {
+            $errors['new_password'] = 'users_new_password_required';
+        } elseif (password_verify($new, $current_hash)) {
+            $errors['new_password'] = 'users_new_password_same';
+        } elseif (!self::password_is_strong($new)) {
+            $errors['new_password'] = 'users_password_weak';
+        }
+
+        if ($repeat === '') {
+            $errors['repeat_password'] = 'users_repeat_password_required';
+        } elseif ($repeat !== $new) {
+            $errors['repeat_password'] = 'users_repeat_password_mismatch';
+        }
+
+        return $errors;
+    }
+
+    public function enforce_password_age()
+    {
+        $user = $this->ci->users_model->find($this->user_id());
+
+        if ($user && self::password_expired($user->password_changed_at)) {
+            redirect('users/password');
+        }
+    }
+
     public function restrict($permission = null, $uri = null) // This function copied from bonfire with modification
     {
         // If user isn't logged in, redirect to the login page.
@@ -195,6 +254,9 @@ class Auth
             $this->ci->template->set_message(lang('users_must_login'), 'error');
             redirect('login');
         }
+
+        // Controller yang tidak turun dari Admin_Controller (mis. Jurnal_fn) hanya dijaga di sini.
+        $this->enforce_password_age();
 
         // Check whether the user has the proper permissions.
         if (empty($permission) || $this->has_permission($permission)) {

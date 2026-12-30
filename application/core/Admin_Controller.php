@@ -7,6 +7,9 @@ class Admin_Controller extends Base_Controller
     protected $limit;
     protected $user_data;
 
+    // TRUE hanya di halaman ganti password, supaya tidak redirect berulang.
+    protected $allow_expired_password = false;
+
     public function __construct()
     {
         $this->autoload['helpers'][]   = 'form';
@@ -22,6 +25,11 @@ class Admin_Controller extends Base_Controller
         if (!$this->auth->is_login())
         {
             redirect('login');
+        }
+
+        if (!$this->allow_expired_password)
+        {
+            $this->auth->enforce_password_age();
         }
 
         $idt         = $this->identitas_model->find(1);

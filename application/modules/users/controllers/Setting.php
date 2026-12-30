@@ -343,6 +343,13 @@ class Setting extends Admin_Controller {
         $kdcab      = $this->input->post('kdcab');
 
         // cost 11 = hash yang sudah ada di tabel users; salt dibuat PHP sendiri (opsi salt diabaikan sejak PHP 8).
+        $plain_password = (string) $password;
+        if($plain_password !== '' && !Auth::password_is_strong($plain_password))
+        {
+            $this->template->set_message(lang('users_password_weak'), 'error');
+            return FALSE;
+        }
+
         $password = ($password !== null && $password !== '') ? password_hash($password, PASSWORD_BCRYPT, array('cost' => 11)) : '';
 
         if($type=='insert')
@@ -350,6 +357,7 @@ class Setting extends Admin_Controller {
             $data_insert = array(
                         'username' => $username,
                         'password' => $password,
+                        'password_changed_at' => date('Y-m-d H:i:s'),
                         'email'    => $email,
                         'nm_lengkap' => $nm_lengkap,
                         'alamat'   => $alamat,
@@ -400,6 +408,13 @@ class Setting extends Admin_Controller {
             if($password !== '')
             {
                 $data_insert['password'] = $password;
+
+                // Mengisi password yang sama tidak memperpanjang masa berlakunya.
+                $current = $this->users_model->find($id);
+                if($current && !password_verify($plain_password, (string) $current->password))
+                {
+                    $data_insert['password_changed_at'] = date('Y-m-d H:i:s');
+                }
             }
 
             $result = $this->users_model->update($id, $data_insert);

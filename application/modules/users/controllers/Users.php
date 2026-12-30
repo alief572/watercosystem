@@ -48,7 +48,8 @@ class Users extends Front_Controller
 
         if (isset($_POST['login'])) {
             $username = $this->security->xss_clean($this->input->post('username'));
-            $password = $this->security->xss_clean($this->input->post('password'));
+            // Tanpa xss_clean: filter itu mengubah password (mis. "%20"), sedangkan hash dibuat dari teks asli.
+            $password = (string) $this->input->post('password');
             $token = $this->security->xss_clean($this->input->post('recaptcha_token'));
 
             // $urlVeryfy    = "https://www.google.com/recaptcha/api/siteverify?secret=" . urlencode($this->secret_key) . "&response=" . urlencode($token);

@@ -56,6 +56,9 @@
  */
 define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
 
+// Semua jam dicatat dalam WIB, apa pun date.timezone di php.ini server.
+date_default_timezone_set('Asia/Jakarta');
+
 /*
  *---------------------------------------------------------------
  * ERROR REPORTING

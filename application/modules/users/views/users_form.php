@@ -11,7 +11,8 @@
 		  	<div class="form-group <?= form_error('password') ? ' has-error' : ''; ?>">
 			    <label for="password" class="col-md-2 control-label"><?= lang('users_password') ?></label>
 			    <div class="col-md-3">
-			    	<input type="password" class="form-control" id="password" name="password" maxlength="100" value="<?= set_value('password') ?>" />
+			    	<input type="password" class="form-control" id="password" name="password" maxlength="100" value="<?= set_value('password') ?>" aria-describedby="password_hint" />
+			    	<span class="help-block" id="password_hint"><?= lang('users_password_rule') ?></span>
 			    </div>
 		  	</div>
 		  	<div class="form-group <?= form_error('re-password') ? ' has-error' : ''; ?>">
